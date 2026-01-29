@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BillingService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">qr-restaurant-backend</a> &gt; <a href="index.source.html" class="el_package">com.example.payment.service</a> &gt; <span class="el_source">BillingService.java</span></div><h1>BillingService.java</h1><pre class="source lang-java linenums">package com.example.payment.service;
+
+import com.example.common.domain.BillStatus;
+import com.example.common.domain.PaymentMethod;
+import com.example.common.domain.PaymentStatus;
+import com.example.payment.model.Bill;
+import com.example.payment.model.BillItem;
+import com.example.payment.model.Payment;
+import com.example.payment.repository.BillRepository;
+import com.example.payment.repository.BillItemRepository;
+import com.example.payment.repository.PaymentRepository;
+import com.example.guestsession.model.GuestSession;
+import com.example.guestsession.repository.GuestSessionRepository;
+import com.example.menu.model.MenuItem;
+import com.example.menu.repository.MenuItemRepository;
+import com.example.order.model.OrderItem;
+import com.example.order.repository.OrderItemRepository;
+import com.example.table.model.Table;
+import com.example.table.repository.TableRepository;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.util.List;
+
+@ApplicationScoped
+<span class="fc" id="L29">public class BillingService {</span>
+
+    @Inject
+    BillRepository billRepository;
+    @Inject
+    BillItemRepository billItemRepository;
+    @Inject
+    PaymentRepository paymentRepository;
+    @Inject
+    TableRepository tableRepository;
+    @Inject
+    GuestSessionRepository guestSessionRepository;
+    @Inject
+    OrderItemRepository orderItemRepository;
+    @Inject
+    MenuItemRepository menuItemRepository;
+
+    /**
+     * Tạo bill:
+     * - Nếu guestSessionId != null: gom tất cả OrderItem của guest đó
+     * - Nếu guestSessionId == null: gom tất cả OrderItem của cả bàn
+     */
+    @Transactional
+    public Bill createBill(Long tableId, Long guestSessionId, String note) {
+<span class="fc" id="L53">        Table table = tableRepository.findById(tableId);</span>
+<span class="pc bpc" id="L54" title="1 of 2 branches missed.">        if (table == null) {</span>
+<span class="nc" id="L55">            throw new IllegalArgumentException(&quot;Table not found: &quot; + tableId);</span>
+        }
+
+<span class="fc" id="L58">        GuestSession guestSession = null;</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        if (guestSessionId != null) {</span>
+<span class="fc" id="L60">            guestSession = guestSessionRepository.findById(guestSessionId);</span>
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">            if (guestSession == null) {</span>
+<span class="nc" id="L62">                throw new IllegalArgumentException(&quot;GuestSession not found: &quot; + guestSessionId);</span>
+            }
+        }
+
+        // 1) Tạo bill rỗng
+<span class="fc" id="L67">        Bill bill = new Bill();</span>
+<span class="fc" id="L68">        bill.table = table;</span>
+<span class="fc" id="L69">        bill.guestSession = guestSession;</span>
+<span class="fc" id="L70">        bill.status = BillStatus.OPEN;</span>
+<span class="fc" id="L71">        bill.subtotal = BigDecimal.ZERO;</span>
+<span class="fc" id="L72">        bill.discountAmount = BigDecimal.ZERO;</span>
+<span class="fc" id="L73">        bill.totalAmount = BigDecimal.ZERO;</span>
+<span class="fc" id="L74">        bill.note = note;</span>
+<span class="fc" id="L75">        billRepository.persist(bill);</span>
+
+        // 2) Lấy OrderItem
+        List&lt;OrderItem&gt; orderItems;
+<span class="fc bfc" id="L79" title="All 2 branches covered.">        if (guestSession != null) {</span>
+            // Bill cho 1 guest
+<span class="fc" id="L81">            orderItems = orderItemRepository.listBySession(guestSession);</span>
+        } else {
+            // Bill cho cả bàn
+            // We need a custom query in OrderItemRepository for this, or just use
+            // list(&quot;table.id&quot;, tableId)
+<span class="fc" id="L86">            orderItems = orderItemRepository.list(&quot;table.id&quot;, table.id);</span>
+        }
+
+        // 3) Convert từng OrderItem -&gt; BillItem
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">        for (OrderItem oi : orderItems) {</span>
+<span class="nc bnc" id="L91" title="All 4 branches missed.">            if (oi.menuItem == null || oi.quantity &lt;= 0)</span>
+<span class="nc" id="L92">                continue;</span>
+
+<span class="nc" id="L94">            BillItem bi = new BillItem();</span>
+<span class="nc" id="L95">            bi.bill = bill;</span>
+<span class="nc" id="L96">            bi.menuItem = oi.menuItem;</span>
+<span class="nc" id="L97">            bi.quantity = oi.quantity;</span>
+<span class="nc" id="L98">            bi.unitPrice = oi.menuItem.price;</span>
+<span class="nc" id="L99">            bi.totalPrice = oi.menuItem.price.multiply(BigDecimal.valueOf(oi.quantity));</span>
+
+<span class="nc" id="L101">            String desc = oi.menuItem.name;</span>
+<span class="nc bnc" id="L102" title="All 4 branches missed.">            if (oi.note != null &amp;&amp; !oi.note.isBlank()) {</span>
+<span class="nc" id="L103">                desc = desc + &quot; (&quot; + oi.note + &quot;)&quot;;</span>
+            }
+<span class="nc" id="L105">            bi.description = desc;</span>
+
+            // Giữ quan hệ hai chiều
+<span class="nc" id="L108">            bill.items.add(bi);</span>
+<span class="nc" id="L109">            billItemRepository.persist(bi);</span>
+<span class="nc" id="L110">        }</span>
+
+        // 4) Tính lại tổng từ DB (không phụ thuộc bill.items)
+<span class="fc" id="L113">        recalcBillTotals(bill);</span>
+
+<span class="fc" id="L115">        return bill;</span>
+    }
+
+    @Transactional
+    public BillItem addItemToBill(Long billId, Long menuItemId, int quantity) {
+<span class="fc" id="L120">        Bill bill = billRepository.findById(billId);</span>
+<span class="pc bpc" id="L121" title="1 of 2 branches missed.">        if (bill == null) {</span>
+<span class="nc" id="L122">            throw new IllegalArgumentException(&quot;Bill not found: &quot; + billId);</span>
+        }
+<span class="fc" id="L124">        MenuItem menuItem = menuItemRepository.findById(menuItemId);</span>
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">        if (menuItem == null) {</span>
+<span class="nc" id="L126">            throw new IllegalArgumentException(&quot;MenuItem not found: &quot; + menuItemId);</span>
+        }
+
+<span class="fc" id="L129">        BillItem item = new BillItem();</span>
+<span class="fc" id="L130">        item.bill = bill;</span>
+<span class="fc" id="L131">        item.menuItem = menuItem;</span>
+<span class="fc" id="L132">        item.description = menuItem.name;</span>
+<span class="fc" id="L133">        item.quantity = quantity;</span>
+<span class="fc" id="L134">        item.unitPrice = menuItem.price;</span>
+<span class="fc" id="L135">        item.totalPrice = menuItem.price.multiply(BigDecimal.valueOf(quantity));</span>
+
+<span class="fc" id="L137">        bill.items.add(item);</span>
+<span class="fc" id="L138">        billItemRepository.persist(item);</span>
+
+<span class="fc" id="L140">        recalcBillTotals(bill);</span>
+
+<span class="fc" id="L142">        return item;</span>
+    }
+
+    @Transactional
+    public Payment registerPayment(Long billId,
+            BigDecimal amount,
+            PaymentMethod method,
+            String provider,
+            String transactionRef) {
+<span class="fc" id="L151">        Bill bill = billRepository.findById(billId);</span>
+<span class="pc bpc" id="L152" title="1 of 2 branches missed.">        if (bill == null) {</span>
+<span class="nc" id="L153">            throw new IllegalArgumentException(&quot;Bill not found: &quot; + billId);</span>
+        }
+
+<span class="fc" id="L156">        Payment payment = new Payment();</span>
+<span class="fc" id="L157">        payment.bill = bill;</span>
+<span class="fc" id="L158">        payment.amount = amount;</span>
+<span class="fc" id="L159">        payment.method = method;</span>
+<span class="fc" id="L160">        payment.provider = provider;</span>
+<span class="fc" id="L161">        payment.transactionRef = transactionRef;</span>
+<span class="fc" id="L162">        payment.status = PaymentStatus.COMPLETED;</span>
+<span class="fc" id="L163">        payment.paidAt = OffsetDateTime.now();</span>
+
+<span class="fc" id="L165">        bill.payments.add(payment);</span>
+<span class="fc" id="L166">        paymentRepository.persist(payment);</span>
+
+        // tính lại trạng thái dựa trên payment
+<span class="fc" id="L169">        updateBillStatusFromPayments(bill);</span>
+
+<span class="fc" id="L171">        return payment;</span>
+    }
+
+    @Transactional
+    public void closeBill(Long billId) {
+<span class="nc" id="L176">        Bill bill = billRepository.findById(billId);</span>
+<span class="nc bnc" id="L177" title="All 2 branches missed.">        if (bill == null) {</span>
+<span class="nc" id="L178">            throw new IllegalArgumentException(&quot;Bill not found: &quot; + billId);</span>
+        }
+<span class="nc" id="L180">        bill.status = BillStatus.PAID;</span>
+<span class="nc" id="L181">        bill.closedAt = OffsetDateTime.now();</span>
+<span class="nc" id="L182">    }</span>
+
+    /** Luôn tính từ DB, không dùng bill.items in-memory. */
+    private void recalcBillTotals(Bill bill) {
+<span class="fc" id="L186">        List&lt;BillItem&gt; items = billItemRepository.listByBill(bill);</span>
+
+<span class="fc" id="L188">        BigDecimal subtotal = items.stream()</span>
+<span class="fc" id="L189">                .map(i -&gt; i.totalPrice)</span>
+<span class="fc" id="L190">                .reduce(BigDecimal.ZERO, BigDecimal::add);</span>
+
+<span class="fc" id="L192">        bill.subtotal = subtotal;</span>
+<span class="fc" id="L193">        bill.totalAmount = subtotal.subtract(</span>
+<span class="pc bpc" id="L194" title="1 of 2 branches missed.">                bill.discountAmount != null ? bill.discountAmount : BigDecimal.ZERO);</span>
+<span class="fc" id="L195">    }</span>
+
+    /** Cập nhật trạng thái bill sau payment */
+    private void updateBillStatusFromPayments(Bill bill) {
+<span class="fc" id="L199">        List&lt;Payment&gt; list = paymentRepository.listByBill(bill);</span>
+
+<span class="fc" id="L201">        BigDecimal paid = list.stream()</span>
+<span class="pc bpc" id="L202" title="1 of 2 branches missed.">                .filter(p -&gt; p.status == PaymentStatus.COMPLETED)</span>
+<span class="fc" id="L203">                .map(p -&gt; p.amount)</span>
+<span class="fc" id="L204">                .reduce(BigDecimal.ZERO, BigDecimal::add);</span>
+
+<span class="pc bpc" id="L206" title="2 of 4 branches missed.">        if (paid.compareTo(bill.totalAmount) &gt;= 0 &amp;&amp; bill.totalAmount.compareTo(BigDecimal.ZERO) &gt; 0) {</span>
+<span class="fc" id="L207">            bill.status = BillStatus.PAID;</span>
+<span class="fc" id="L208">            bill.closedAt = OffsetDateTime.now();</span>
+<span class="nc bnc" id="L209" title="All 2 branches missed.">        } else if (paid.compareTo(BigDecimal.ZERO) &gt; 0) {</span>
+<span class="nc" id="L210">            bill.status = BillStatus.PARTIALLY_PAID;</span>
+        } else {
+<span class="nc" id="L212">            bill.status = BillStatus.OPEN;</span>
+        }
+<span class="fc" id="L214">    }</span>
+
+    /**
+     * Process payment for a bill (used by Manager)
+     */
+    @Transactional
+    public Payment processPayment(Long billId, String paymentMethod, BigDecimal amount) {
+<span class="nc" id="L221">        PaymentMethod method = PaymentMethod.valueOf(paymentMethod.toUpperCase());</span>
+<span class="nc" id="L222">        return registerPayment(billId, amount, method, null, &quot;MGR-&quot; + System.currentTimeMillis());</span>
+    }
+
+    /**
+     * Cancel a bill with reason (used by Manager)
+     */
+    @Transactional
+    public Bill cancelBill(Long billId, String reason) {
+<span class="nc" id="L230">        Bill bill = billRepository.findById(billId);</span>
+<span class="nc bnc" id="L231" title="All 2 branches missed.">        if (bill == null) {</span>
+<span class="nc" id="L232">            throw new IllegalArgumentException(&quot;Bill not found: &quot; + billId);</span>
+        }
+
+<span class="nc" id="L235">        bill.status = BillStatus.CANCELED;</span>
+<span class="nc" id="L236">        bill.cancelReason = reason;</span>
+<span class="nc" id="L237">        bill.cancelledAt = OffsetDateTime.now();</span>
+
+<span class="nc" id="L239">        return bill;</span>
+    }
+
+    /**
+     * Create empty bill for guest arrival (or return existing OPEN bill)
+     */
+    @Transactional
+    public Bill createEmptyBillForGuest(Long guestSessionId) {
+        // Check for existing OPEN bill
+<span class="nc" id="L248">        Bill existingBill = billRepository.findOpenBillByGuestSession(guestSessionId);</span>
+<span class="nc bnc" id="L249" title="All 2 branches missed.">        if (existingBill != null) {</span>
+<span class="nc" id="L250">            return existingBill;</span>
+        }
+
+        // Get guest session to find table
+<span class="nc" id="L254">        GuestSession guestSession = guestSessionRepository.findById(guestSessionId);</span>
+<span class="nc bnc" id="L255" title="All 2 branches missed.">        if (guestSession == null) {</span>
+<span class="nc" id="L256">            throw new IllegalArgumentException(&quot;GuestSession not found: &quot; + guestSessionId);</span>
+        }
+
+        // Create empty bill
+<span class="nc" id="L260">        Bill bill = new Bill();</span>
+<span class="nc" id="L261">        bill.table = guestSession.table;</span>
+<span class="nc" id="L262">        bill.guestSession = guestSession;</span>
+<span class="nc" id="L263">        bill.status = BillStatus.OPEN;</span>
+<span class="nc" id="L264">        bill.subtotal = BigDecimal.ZERO;</span>
+<span class="nc" id="L265">        bill.discountAmount = BigDecimal.ZERO;</span>
+<span class="nc" id="L266">        bill.totalAmount = BigDecimal.ZERO;</span>
+<span class="nc" id="L267">        bill.createdAt = OffsetDateTime.now();</span>
+
+<span class="nc" id="L269">        billRepository.persist(bill);</span>
+<span class="nc" id="L270">        return bill;</span>
+    }
+
+    /**
+     * Auto-add completed order to bill when kitchen marks DONE
+     */
+    @Transactional
+    public void addCompletedOrderToBill(com.example.order.model.OrderItem orderItem) {
+<span class="nc bnc" id="L278" title="All 2 branches missed.">        if (orderItem.guestSession == null) {</span>
+<span class="nc" id="L279">            throw new IllegalArgumentException(&quot;OrderItem must have guestSession&quot;);</span>
+        }
+
+        // Find or create bill
+<span class="nc" id="L283">        Bill bill = billRepository.findOpenBillByGuestSession(orderItem.guestSession.id);</span>
+<span class="nc bnc" id="L284" title="All 2 branches missed.">        if (bill == null) {</span>
+<span class="nc" id="L285">            bill = createEmptyBillForGuest(orderItem.guestSession.id);</span>
+        }
+
+        // Convert OrderItem to BillItem
+<span class="nc" id="L289">        BillItem billItem = new BillItem();</span>
+<span class="nc" id="L290">        billItem.bill = bill;</span>
+<span class="nc" id="L291">        billItem.menuItem = orderItem.menuItem;</span>
+<span class="nc" id="L292">        billItem.quantity = orderItem.quantity;</span>
+<span class="nc" id="L293">        billItem.unitPrice = orderItem.menuItem.price;</span>
+<span class="nc" id="L294">        billItem.totalPrice = orderItem.menuItem.price.multiply(BigDecimal.valueOf(orderItem.quantity));</span>
+
+<span class="nc" id="L296">        String desc = orderItem.menuItem.name;</span>
+<span class="nc bnc" id="L297" title="All 4 branches missed.">        if (orderItem.note != null &amp;&amp; !orderItem.note.isBlank()) {</span>
+<span class="nc" id="L298">            desc = desc + &quot; (&quot; + orderItem.note + &quot;)&quot;;</span>
+        }
+<span class="nc" id="L300">        billItem.description = desc;</span>
+
+        // Add to bill
+<span class="nc" id="L303">        bill.items.add(billItem);</span>
+<span class="nc" id="L304">        billItemRepository.persist(billItem);</span>
+
+        // Link OrderItem to Bill
+<span class="nc" id="L307">        orderItem.bill = bill;</span>
+
+        // Recalculate bill totals
+<span class="nc" id="L310">        recalcBillTotals(bill);</span>
+<span class="nc" id="L311">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

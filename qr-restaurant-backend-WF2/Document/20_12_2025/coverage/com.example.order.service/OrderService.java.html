@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrderService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">qr-restaurant-backend</a> &gt; <a href="index.source.html" class="el_package">com.example.order.service</a> &gt; <span class="el_source">OrderService.java</span></div><h1>OrderService.java</h1><pre class="source lang-java linenums">package com.example.order.service;
+
+import com.example.common.domain.OrderStatus;
+import com.example.order.model.OrderItem;
+import com.example.order.repository.OrderItemRepository;
+import com.example.order.logic.KitchenOrderItemBroadcaster;
+import com.example.order.rest.KitchenOrderItemEvent;
+import com.example.guestsession.model.GuestSession;
+import com.example.menu.repository.MenuItemRepository;
+import com.example.menu.model.MenuItem;
+import com.example.guestsession.repository.GuestSessionRepository;
+import com.example.payment.service.BillingService;
+import com.example.table.model.Table;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+import jakarta.ws.rs.BadRequestException;
+import jakarta.ws.rs.NotFoundException;
+
+import java.util.List;
+
+@ApplicationScoped
+<span class="fc" id="L23">public class OrderService {</span>
+
+    @Inject
+    OrderItemRepository orderItemRepository;
+    @Inject
+    GuestSessionRepository guestSessionRepository;
+    @Inject
+    MenuItemRepository menuItemRepository;
+    @Inject
+    KitchenOrderItemBroadcaster kitchenBroadcaster;
+    @Inject
+    BillingService billingService;
+
+    @Transactional
+    public OrderItem placeOrder(Long guestSessionId, Long menuItemId, int quantity, String note) {
+<span class="fc" id="L38">        GuestSession guest = guestSessionRepository.findById(guestSessionId);</span>
+<span class="pc bpc" id="L39" title="1 of 4 branches missed.">        if (guest == null || !guest.active) {</span>
+<span class="fc" id="L40">            throw new NotFoundException(&quot;Invalid or inactive guest session&quot;);</span>
+        }
+<span class="fc" id="L42">        MenuItem item = menuItemRepository.findById(menuItemId);</span>
+<span class="pc bpc" id="L43" title="2 of 4 branches missed.">        if (item == null || !item.active) {</span>
+<span class="nc" id="L44">            throw new NotFoundException(&quot;Menu item not available&quot;);</span>
+        }
+<span class="fc" id="L46">        Table table = guest.table;</span>
+
+<span class="fc" id="L48">        OrderItem order = new OrderItem();</span>
+<span class="fc" id="L49">        order.guestSession = guest;</span>
+<span class="fc" id="L50">        order.table = table;</span>
+<span class="fc" id="L51">        order.menuItem = item;</span>
+<span class="fc" id="L52">        order.quantity = Math.max(quantity, 1);</span>
+<span class="fc" id="L53">        order.note = note;</span>
+<span class="fc" id="L54">        orderItemRepository.persist(order);</span>
+
+<span class="fc" id="L56">        KitchenOrderItemEvent event = mapToEvent(order, &quot;NEW_ITEM&quot;);</span>
+<span class="fc" id="L57">        kitchenBroadcaster.publish(event);</span>
+
+<span class="fc" id="L59">        return order;</span>
+    }
+
+    @Transactional
+    public List&lt;OrderItem&gt; placeOrders(Long guestSessionId,
+            List&lt;com.example.order.rest.CreateOrderRequest.ItemRequest&gt; items) {
+<span class="fc" id="L65">        GuestSession guest = guestSessionRepository.findById(guestSessionId);</span>
+<span class="pc bpc" id="L66" title="2 of 4 branches missed.">        if (guest == null || !guest.active) {</span>
+<span class="nc" id="L67">            throw new NotFoundException(&quot;Invalid or inactive guest session&quot;);</span>
+        }
+
+<span class="fc" id="L70">        List&lt;OrderItem&gt; orders = new java.util.ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        for (com.example.order.rest.CreateOrderRequest.ItemRequest itemReq : items) {</span>
+<span class="fc" id="L72">            MenuItem item = menuItemRepository.findById(itemReq.menuItemId);</span>
+<span class="pc bpc" id="L73" title="2 of 4 branches missed.">            if (item == null || !item.active) {</span>
+<span class="nc" id="L74">                throw new NotFoundException(&quot;Menu item not available: &quot; + itemReq.menuItemId);</span>
+            }
+
+<span class="fc" id="L77">            OrderItem order = new OrderItem();</span>
+<span class="fc" id="L78">            order.guestSession = guest;</span>
+<span class="fc" id="L79">            order.table = guest.table;</span>
+<span class="fc" id="L80">            order.menuItem = item;</span>
+<span class="fc" id="L81">            order.quantity = Math.max(itemReq.quantity, 1);</span>
+<span class="fc" id="L82">            order.note = itemReq.note;</span>
+<span class="fc" id="L83">            orderItemRepository.persist(order);</span>
+
+<span class="fc" id="L85">            KitchenOrderItemEvent event = mapToEvent(order, &quot;NEW_ITEM&quot;);</span>
+<span class="fc" id="L86">            kitchenBroadcaster.publish(event);</span>
+
+<span class="fc" id="L88">            orders.add(order);</span>
+<span class="fc" id="L89">        }</span>
+<span class="fc" id="L90">        return orders;</span>
+    }
+
+    public List&lt;OrderItem&gt; listBySession(Long guestSessionId) {
+<span class="nc" id="L94">        GuestSession gs = guestSessionRepository.findById(guestSessionId);</span>
+<span class="nc bnc" id="L95" title="All 2 branches missed.">        if (gs == null)</span>
+<span class="nc" id="L96">            throw new NotFoundException(&quot;Guest session not found&quot;);</span>
+<span class="nc" id="L97">        return orderItemRepository.listBySession(gs);</span>
+    }
+
+    public List&lt;OrderItem&gt; listForKitchen(OrderStatus status) {
+<span class="nc" id="L101">        return orderItemRepository.listByStatus(status);</span>
+    }
+
+    @Transactional
+    public OrderItem updateStatus(Long orderId, OrderStatus target) {
+<span class="fc" id="L106">        OrderItem order = orderItemRepository.findById(orderId);</span>
+<span class="pc bpc" id="L107" title="1 of 2 branches missed.">        if (order == null)</span>
+<span class="nc" id="L108">            throw new NotFoundException(&quot;Order not found&quot;);</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        if (!order.status.canTransitTo(target)) {</span>
+<span class="fc" id="L110">            throw new BadRequestException(&quot;Invalid status transition: &quot; + order.status + &quot; -&gt; &quot; + target);</span>
+        }
+<span class="fc" id="L112">        order.status = target;</span>
+
+        // Auto-add to bill when marked DONE
+<span class="pc bpc" id="L115" title="1 of 4 branches missed.">        if (target == OrderStatus.DONE &amp;&amp; order.bill == null) {</span>
+<span class="fc" id="L116">            billingService.addCompletedOrderToBill(order);</span>
+        }
+
+<span class="fc" id="L119">        KitchenOrderItemEvent event = mapToEvent(order, &quot;STATUS_CHANGED&quot;);</span>
+<span class="fc" id="L120">        kitchenBroadcaster.publish(event);</span>
+
+<span class="fc" id="L122">        return order;</span>
+    }
+
+    private KitchenOrderItemEvent mapToEvent(OrderItem oi, String eventType) {
+<span class="fc" id="L126">        KitchenOrderItemEvent e = new KitchenOrderItemEvent();</span>
+<span class="fc" id="L127">        e.id = oi.id;</span>
+
+<span class="fc" id="L129">        e.tableId = oi.table.id;</span>
+<span class="fc" id="L130">        e.tableName = oi.table.name;</span>
+
+<span class="fc" id="L132">        e.guestSessionId = oi.guestSession.id;</span>
+<span class="fc" id="L133">        e.guestAlias = oi.guestSession.nickname;</span>
+
+<span class="fc" id="L135">        e.menuItemId = oi.menuItem.id;</span>
+<span class="fc" id="L136">        e.menuItemName = oi.menuItem.name;</span>
+
+<span class="fc" id="L138">        e.quantity = oi.quantity;</span>
+<span class="fc" id="L139">        e.note = oi.note;</span>
+
+<span class="fc" id="L141">        e.status = oi.status;</span>
+<span class="fc" id="L142">        e.createdAt = oi.createdAt;</span>
+
+<span class="fc" id="L144">        e.eventType = eventType;</span>
+<span class="fc" id="L145">        return e;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

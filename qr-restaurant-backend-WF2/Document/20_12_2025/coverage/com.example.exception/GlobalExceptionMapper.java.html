@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GlobalExceptionMapper.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">qr-restaurant-backend</a> &gt; <a href="index.source.html" class="el_package">com.example.exception</a> &gt; <span class="el_source">GlobalExceptionMapper.java</span></div><h1>GlobalExceptionMapper.java</h1><pre class="source lang-java linenums">package com.example.exception;
+
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.ext.ExceptionMapper;
+import jakarta.ws.rs.ext.Provider;
+import jakarta.ws.rs.BadRequestException;
+import jakarta.ws.rs.NotFoundException;
+import jakarta.validation.ConstraintViolationException;
+
+@Provider // Bắt buộc có để Quarkus tự đăng ký
+<span class="nc" id="L11">public class GlobalExceptionMapper implements ExceptionMapper&lt;Throwable&gt; {</span>
+
+<span class="nc" id="L13">    public record ApiError(String error, String message, int status) {}</span>
+
+    @Override
+    public Response toResponse(Throwable ex) {
+        int code;
+        String key;
+<span class="nc" id="L19">        String msg = ex.getMessage();</span>
+
+<span class="nc bnc" id="L21" title="All 2 branches missed.">        if (ex instanceof NotFoundException) {</span>
+<span class="nc" id="L22">            code = 404; key = &quot;NOT_FOUND&quot;;</span>
+<span class="nc bnc" id="L23" title="All 2 branches missed.">        } else if (ex instanceof BadRequestException) {</span>
+<span class="nc" id="L24">            code = 400; key = &quot;BAD_REQUEST&quot;;</span>
+<span class="nc bnc" id="L25" title="All 2 branches missed.">        } else if (ex instanceof ConstraintViolationException v) {</span>
+<span class="nc" id="L26">            code = 422; key = &quot;VALIDATION_ERROR&quot;;</span>
+<span class="nc" id="L27">            msg = v.getConstraintViolations().stream()</span>
+<span class="nc" id="L28">                    .map(cv -&gt; cv.getPropertyPath() + &quot; &quot; + cv.getMessage())</span>
+<span class="nc" id="L29">                    .reduce((a, b) -&gt; a + &quot;; &quot; + b)</span>
+<span class="nc" id="L30">                    .orElse(&quot;Validation failed&quot;);</span>
+        } else {
+<span class="nc" id="L32">            code = 500; key = &quot;INTERNAL_ERROR&quot;;</span>
+        }
+
+<span class="nc" id="L35">        ApiError body = new ApiError(key, msg, code);</span>
+<span class="nc" id="L36">        return Response.status(code).entity(body).build();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

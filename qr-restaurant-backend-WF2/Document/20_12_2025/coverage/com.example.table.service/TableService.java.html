@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TableService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">qr-restaurant-backend</a> &gt; <a href="index.source.html" class="el_package">com.example.table.service</a> &gt; <span class="el_source">TableService.java</span></div><h1>TableService.java</h1><pre class="source lang-java linenums">package com.example.table.service;
+
+import com.example.table.model.Table;
+import com.example.table.repository.TableRepository;
+import com.example.table.rest.CreateTableRequest;
+import com.example.table.rest.UpdateTableRequest;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+import jakarta.ws.rs.NotFoundException;
+
+import java.util.List;
+
+@ApplicationScoped
+<span class="nc" id="L15">public class TableService {</span>
+
+    @Inject
+    TableRepository tableRepository;
+
+    public Table getActiveByCode(String code) {
+<span class="nc" id="L21">        Table table = tableRepository.findByCode(code);</span>
+<span class="nc bnc" id="L22" title="All 4 branches missed.">        if (table == null || !table.active) {</span>
+<span class="nc" id="L23">            throw new NotFoundException(&quot;Table not found or inactive&quot;);</span>
+        }
+<span class="nc" id="L25">        return table;</span>
+    }
+
+    public List&lt;Table&gt; listActive() {
+<span class="nc" id="L29">        return tableRepository.listActive();</span>
+    }
+
+    // ===== Manager Methods =====
+
+    /**
+     * List all tables with optional filtering
+     */
+    public List&lt;Table&gt; listAll(String status, Boolean active) {
+<span class="nc bnc" id="L38" title="All 4 branches missed.">        if (status != null &amp;&amp; active != null) {</span>
+<span class="nc" id="L39">            return Table.find(&quot;status = ?1 and active = ?2&quot;, status, active).list();</span>
+<span class="nc bnc" id="L40" title="All 2 branches missed.">        } else if (status != null) {</span>
+<span class="nc" id="L41">            return Table.find(&quot;status&quot;, status).list();</span>
+<span class="nc bnc" id="L42" title="All 2 branches missed.">        } else if (active != null) {</span>
+<span class="nc" id="L43">            return Table.find(&quot;active&quot;, active).list();</span>
+        }
+<span class="nc" id="L45">        return Table.listAll();</span>
+    }
+
+    /**
+     * Find table by ID
+     */
+    public Table findById(Long id) {
+<span class="nc" id="L52">        Table table = tableRepository.findById(id);</span>
+<span class="nc bnc" id="L53" title="All 2 branches missed.">        if (table == null) {</span>
+<span class="nc" id="L54">            throw new NotFoundException(&quot;Table not found: &quot; + id);</span>
+        }
+<span class="nc" id="L56">        return table;</span>
+    }
+
+    /**
+     * Create new table
+     */
+    @Transactional
+    public Table create(CreateTableRequest request) {
+<span class="nc" id="L64">        Table table = new Table();</span>
+<span class="nc" id="L65">        table.code = request.code;</span>
+<span class="nc" id="L66">        table.name = request.name;</span>
+<span class="nc bnc" id="L67" title="All 2 branches missed.">        table.capacity = request.capacity != null ? request.capacity : 4;</span>
+<span class="nc" id="L68">        table.location = request.location;</span>
+<span class="nc bnc" id="L69" title="All 2 branches missed.">        table.active = request.active != null ? request.active : true;</span>
+<span class="nc" id="L70">        table.status = &quot;ACTIVE&quot;;</span>
+
+<span class="nc" id="L72">        table.persist();</span>
+<span class="nc" id="L73">        return table;</span>
+    }
+
+    /**
+     * Update existing table
+     */
+    @Transactional
+    public Table update(Long id, UpdateTableRequest request) {
+<span class="nc" id="L81">        Table table = findById(id);</span>
+
+<span class="nc bnc" id="L83" title="All 2 branches missed.">        if (request.name != null)</span>
+<span class="nc" id="L84">            table.name = request.name;</span>
+<span class="nc bnc" id="L85" title="All 2 branches missed.">        if (request.capacity != null)</span>
+<span class="nc" id="L86">            table.capacity = request.capacity;</span>
+<span class="nc bnc" id="L87" title="All 2 branches missed.">        if (request.location != null)</span>
+<span class="nc" id="L88">            table.location = request.location;</span>
+<span class="nc bnc" id="L89" title="All 2 branches missed.">        if (request.status != null)</span>
+<span class="nc" id="L90">            table.status = request.status;</span>
+<span class="nc bnc" id="L91" title="All 2 branches missed.">        if (request.active != null)</span>
+<span class="nc" id="L92">            table.active = request.active;</span>
+
+<span class="nc" id="L94">        return table;</span>
+    }
+
+    /**
+     * Toggle table active status
+     */
+    @Transactional
+    public Table toggleStatus(Long id, Boolean active) {
+<span class="nc" id="L102">        Table table = findById(id);</span>
+<span class="nc" id="L103">        table.active = active;</span>
+<span class="nc bnc" id="L104" title="All 2 branches missed.">        table.status = active ? &quot;ACTIVE&quot; : &quot;INACTIVE&quot;;</span>
+<span class="nc" id="L105">        return table;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ManagerBillResource.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">qr-restaurant-backend</a> &gt; <a href="index.source.html" class="el_package">com.example.manager.rest</a> &gt; <span class="el_source">ManagerBillResource.java</span></div><h1>ManagerBillResource.java</h1><pre class="source lang-java linenums">package com.example.manager.rest;
+
+import com.example.payment.model.Bill;
+import com.example.payment.rest.CancelBillRequest;
+import com.example.payment.rest.ProcessPaymentRequest;
+import com.example.payment.service.BillingService;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
+
+@Path(&quot;/api/manager/bills&quot;)
+@Consumes(MediaType.APPLICATION_JSON)
+@Produces(MediaType.APPLICATION_JSON)
+<span class="nc" id="L16">public class ManagerBillResource {</span>
+
+    @Inject
+    BillingService billingService;
+
+    /**
+     * Process payment for a bill
+     * Body: { &quot;paymentMethod&quot;: &quot;cash|card&quot;, &quot;amount&quot;: 150.00 }
+     */
+    @POST
+    @Path(&quot;/{id}/pay&quot;)
+    @Transactional
+    public Bill processPayment(@PathParam(&quot;id&quot;) Long billId,
+            @Valid ProcessPaymentRequest request) {
+<span class="nc" id="L30">        billingService.processPayment(billId, request.paymentMethod, request.amount);</span>
+        // Fetch updated bill
+<span class="nc" id="L32">        Bill bill = Bill.findById(billId);</span>
+        // Load collections for response to prevent lazy loading errors
+<span class="nc" id="L34">        bill.items.size();</span>
+<span class="nc" id="L35">        bill.payments.size();</span>
+        // Load MenuItem.tags for each BillItem
+<span class="nc" id="L37">        bill.items.forEach(item -&gt; {</span>
+<span class="nc bnc" id="L38" title="All 4 branches missed.">            if (item.menuItem != null &amp;&amp; item.menuItem.tags != null) {</span>
+<span class="nc" id="L39">                item.menuItem.tags.size();</span>
+            }
+<span class="nc" id="L41">        });</span>
+<span class="nc" id="L42">        return bill;</span>
+    }
+
+    /**
+     * Cancel a bill with reason
+     * Body: { &quot;reason&quot;: &quot;Customer left without paying&quot; }
+     */
+    @POST
+    @Path(&quot;/{id}/cancel&quot;)
+    @Transactional
+    public Bill cancelBill(@PathParam(&quot;id&quot;) Long billId,
+            @Valid CancelBillRequest request) {
+<span class="nc" id="L54">        Bill bill = billingService.cancelBill(billId, request.reason);</span>
+        // Load collections for response to prevent lazy loading errors
+<span class="nc" id="L56">        bill.items.size();</span>
+<span class="nc" id="L57">        bill.payments.size();</span>
+        // Load MenuItem.tags for each BillItem
+<span class="nc" id="L59">        bill.items.forEach(item -&gt; {</span>
+<span class="nc bnc" id="L60" title="All 4 branches missed.">            if (item.menuItem != null &amp;&amp; item.menuItem.tags != null) {</span>
+<span class="nc" id="L61">                item.menuItem.tags.size();</span>
+            }
+<span class="nc" id="L63">        });</span>
+<span class="nc" id="L64">        return bill;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,380 @@
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::staticFieldBase has been called by com.google.inject.internal.aop.HiddenClassDefiner (file:/C:/Users/Khoip/.m2/wrapper/dists/apache-maven-3.9.11/03d7e36a140982eea48e22c1dcac01d8862b2550b2939e09a0809bbc5182a5bc/lib/guice-5.1.0-classes.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.inject.internal.aop.HiddenClassDefiner
+WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------< com.example:qr-restaurant-backend >------------------
+[INFO] Building qr-restaurant-backend 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ qr-restaurant-backend ---
+[INFO] Deleting C:\Users\Khoip\OneDrive - dau\Dokumente\AI\6Semester\qr-restaurant\qr-restaurant-backend-antigravity\target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ qr-restaurant-backend ---
+[INFO] Copying 5 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.29.2:generate-code (default) @ qr-restaurant-backend ---
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ qr-restaurant-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 89 source files with javac [debug parameters release 21] to target\classes
+[INFO] 
+[INFO] --- quarkus:3.29.2:generate-code-tests (default) @ qr-restaurant-backend ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ qr-restaurant-backend ---
+[INFO] skip non existing resourceDirectory C:\Users\Khoip\OneDrive - dau\Dokumente\AI\6Semester\qr-restaurant\qr-restaurant-backend-antigravity\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ qr-restaurant-backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 8 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ qr-restaurant-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-junit-platform/3.5.4/surefire-junit-platform-3.5.4.pom
+Progress (1): 833 BProgress (1): 2.7 kBProgress (1): 5.2 kB                    Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-junit-platform/3.5.4/surefire-junit-platform-3.5.4.pom (5.2 kB at 12 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-providers/3.5.4/surefire-providers-3.5.4.pom
+Progress (1): 838 BProgress (1): 2.2 kBProgress (1): 2.5 kB                    Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-providers/3.5.4/surefire-providers-3.5.4.pom (2.5 kB at 58 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/common-java5/3.5.4/common-java5-3.5.4.pom
+Progress (1): 839 BProgress (1): 2.2 kBProgress (1): 3.1 kB                    Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/common-java5/3.5.4/common-java5-3.5.4.pom (3.1 kB at 68 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-engine/1.12.1/junit-platform-engine-1.12.1.pom
+Progress (1): 953 BProgress (1): 2.5 kBProgress (1): 3.2 kB                    Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-engine/1.12.1/junit-platform-engine-1.12.1.pom (3.2 kB at 97 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-commons/1.12.1/junit-platform-commons-1.12.1.pom
+Progress (1): 973 BProgress (1): 2.5 kBProgress (1): 2.8 kB                    Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-commons/1.12.1/junit-platform-commons-1.12.1.pom (2.8 kB at 52 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/1.12.1/junit-platform-launcher-1.12.1.pom
+Progress (1): 966 BProgress (1): 2.5 kBProgress (1): 3.0 kB                    Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/1.12.1/junit-platform-launcher-1.12.1.pom (3.0 kB at 89 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-junit-platform/3.5.4/surefire-junit-platform-3.5.4.jar
+Progress (1): 0.9/35 kBProgress (1): 2.3/35 kBProgress (1): 3.6/35 kBProgress (1): 5.0/35 kBProgress (1): 6.4/35 kBProgress (1): 7.7/35 kBProgress (1): 9.1/35 kBProgress (1): 10/35 kB Progress (1): 12/35 kBProgress (1): 13/35 kBProgress (1): 15/35 kBProgress (1): 16/35 kBProgress (1): 17/35 kBProgress (1): 19/35 kBProgress (1): 20/35 kBProgress (1): 21/35 kBProgress (1): 23/35 kBProgress (1): 24/35 kBProgress (1): 25/35 kBProgress (1): 26/35 kBProgress (1): 27/35 kBProgress (1): 29/35 kBProgress (1): 33/35 kBProgress (1): 35 kB                      Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-junit-platform/3.5.4/surefire-junit-platform-3.5.4.jar (35 kB at 887 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/common-java5/3.5.4/common-java5-3.5.4.jar
+Downloading from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-engine/1.12.1/junit-platform-engine-1.12.1.jar
+Downloading from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-commons/1.12.1/junit-platform-commons-1.12.1.jar
+Downloading from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/1.12.1/junit-platform-launcher-1.12.1.jar
+Progress (1): 3.8/152 kBProgress (1): 8.0/152 kBProgress (1): 11/152 kB Progress (1): 16/152 kBProgress (1): 20/152 kBProgress (1): 24/152 kBProgress (1): 28/152 kBProgress (1): 33/152 kBProgress (1): 37/152 kBProgress (1): 41/152 kBProgress (1): 45/152 kBProgress (1): 49/152 kBProgress (1): 54/152 kBProgress (1): 58/152 kBProgress (1): 61/152 kBProgress (1): 65/152 kBProgress (1): 69/152 kBProgress (1): 73/152 kBProgress (1): 77/152 kBProgress (1): 82/152 kBProgress (1): 86/152 kBProgress (1): 90/152 kBProgress (1): 94/152 kBProgress (1): 99/152 kBProgress (1): 103/152 kBProgress (1): 107/152 kBProgress (1): 111/152 kBProgress (1): 116/152 kBProgress (1): 120/152 kBProgress (1): 124/152 kBProgress (1): 128/152 kBProgress (1): 132/152 kBProgress (1): 137/152 kBProgress (1): 141/152 kBProgress (1): 145/152 kBProgress (1): 149/152 kBProgress (1): 152 kB                        Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-commons/1.12.1/junit-platform-commons-1.12.1.jar (152 kB at 3.0 MB/s)
+Progress (1): 0.9/208 kBProgress (2): 0.9/208 kB | 0.9/256 kBProgress (2): 2.3/208 kB | 0.9/256 kBProgress (2): 2.3/208 kB | 2.3/256 kBProgress (2): 3.6/208 kB | 2.3/256 kBProgress (2): 3.6/208 kB | 3.6/256 kBProgress (2): 4.0/208 kB | 3.6/256 kBProgress (2): 4.0/208 kB | 5.0/256 kBProgress (2): 5.3/208 kB | 5.0/256 kBProgress (2): 5.3/208 kB | 6.4/256 kBProgress (2): 6.7/208 kB | 6.4/256 kBProgress (2): 6.7/208 kB | 7.7/256 kBProgress (2): 8.1/208 kB | 7.7/256 kBProgress (2): 8.2/208 kB | 7.7/256 kBProgress (2): 8.2/208 kB | 9.1/256 kBProgress (2): 9.6/208 kB | 9.1/256 kBProgress (2): 9.6/208 kB | 10/256 kB Progress (2): 11/208 kB | 10/256 kB Progress (2): 11/208 kB | 12/256 kBProgress (2): 12/208 kB | 12/256 kBProgress (2): 12/208 kB | 13/256 kBProgress (2): 14/208 kB | 13/256 kBProgress (2): 14/208 kB | 15/256 kBProgress (2): 15/208 kB | 15/256 kBProgress (2): 15/208 kB | 16/256 kBProgress (2): 15/208 kB | 17/256 kBProgress (2): 16/208 kB | 17/256 kBProgress (2): 16/208 kB | 19/256 kBProgress (2): 18/208 kB | 19/256 kBProgress (2): 18/208 kB | 20/256 kBProgress (2): 19/208 kB | 20/256 kBProgress (2): 19/208 kB | 21/256 kBProgress (2): 19/208 kB | 23/256 kBProgress (2): 21/208 kB | 23/256 kBProgress (2): 21/208 kB | 24/256 kBProgress (2): 22/208 kB | 24/256 kBProgress (2): 22/208 kB | 25/256 kBProgress (2): 23/208 kB | 25/256 kBProgress (2): 23/208 kB | 26/256 kBProgress (2): 25/208 kB | 26/256 kBProgress (2): 25/208 kB | 27/256 kBProgress (2): 26/208 kB | 27/256 kBProgress (2): 26/208 kB | 29/256 kBProgress (2): 27/208 kB | 29/256 kBProgress (2): 27/208 kB | 30/256 kBProgress (2): 29/208 kB | 30/256 kBProgress (2): 29/208 kB | 31/256 kBProgress (2): 30/208 kB | 31/256 kBProgress (2): 31/208 kB | 31/256 kBProgress (2): 31/208 kB | 33/256 kBProgress (2): 33/208 kB | 33/256 kBProgress (2): 33/208 kB | 34/256 kBProgress (2): 33/208 kB | 36/256 kBProgress (2): 34/208 kB | 36/256 kBProgress (2): 34/208 kB | 37/256 kBProgress (2): 36/208 kB | 37/256 kBProgress (2): 36/208 kB | 38/256 kBProgress (2): 37/208 kB | 38/256 kBProgress (2): 37/208 kB | 40/256 kBProgress (2): 38/208 kB | 40/256 kBProgress (2): 38/208 kB | 41/256 kBProgress (2): 40/208 kB | 41/256 kBProgress (3): 40/208 kB | 41/256 kB | 0.9/18 kBProgress (3): 40/208 kB | 42/256 kB | 0.9/18 kBProgress (3): 41/208 kB | 42/256 kB | 0.9/18 kBProgress (3): 41/208 kB | 42/256 kB | 2.3/18 kBProgress (3): 41/208 kB | 44/256 kB | 2.3/18 kBProgress (3): 41/208 kB | 44/256 kB | 3.6/18 kBProgress (3): 42/208 kB | 44/256 kB | 3.6/18 kBProgress (3): 42/208 kB | 44/256 kB | 4.0/18 kBProgress (3): 42/208 kB | 45/256 kB | 4.0/18 kBProgress (3): 44/208 kB | 45/256 kB | 4.0/18 kBProgress (3): 44/208 kB | 45/256 kB | 5.3/18 kBProgress (3): 44/208 kB | 46/256 kB | 5.3/18 kBProgress (3): 44/208 kB | 46/256 kB | 6.7/18 kBProgress (3): 45/208 kB | 46/256 kB | 6.7/18 kBProgress (3): 45/208 kB | 48/256 kB | 6.7/18 kBProgress (3): 45/208 kB | 48/256 kB | 8.1/18 kBProgress (3): 46/208 kB | 48/256 kB | 8.1/18 kBProgress (3): 46/208 kB | 49/256 kB | 8.1/18 kBProgress (3): 46/208 kB | 49/256 kB | 9.4/18 kBProgress (3): 48/208 kB | 49/256 kB | 9.4/18 kBProgress (3): 48/208 kB | 49/256 kB | 11/18 kB Progress (3): 48/208 kB | 51/256 kB | 11/18 kBProgress (3): 49/208 kB | 51/256 kB | 11/18 kBProgress (3): 49/208 kB | 51/256 kB | 12/18 kBProgress (3): 49/208 kB | 52/256 kB | 12/18 kBProgress (3): 49/208 kB | 52/256 kB | 14/18 kBProgress (3): 51/208 kB | 52/256 kB | 14/18 kBProgress (3): 51/208 kB | 52/256 kB | 15/18 kBProgress (3): 51/208 kB | 53/256 kB | 15/18 kBProgress (3): 52/208 kB | 53/256 kB | 15/18 kBProgress (3): 52/208 kB | 53/256 kB | 16/18 kBProgress (3): 53/208 kB | 53/256 kB | 16/18 kBProgress (3): 53/208 kB | 55/256 kB | 16/18 kBProgress (3): 53/208 kB | 55/256 kB | 18 kB   Progress (3): 53/208 kB | 59/256 kB | 18 kBProgress (3): 58/208 kB | 59/256 kB | 18 kBProgress (3): 58/208 kB | 63/256 kB | 18 kBProgress (3): 62/208 kB | 63/256 kB | 18 kBProgress (3): 66/208 kB | 63/256 kB | 18 kBProgress (3): 70/208 kB | 63/256 kB | 18 kBProgress (3): 74/208 kB | 63/256 kB | 18 kBProgress (3): 78/208 kB | 63/256 kB | 18 kBProgress (3): 82/208 kB | 63/256 kB | 18 kBProgress (3): 87/208 kB | 63/256 kB | 18 kBProgress (3): 91/208 kB | 63/256 kB | 18 kB                                           Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/common-java5/3.5.4/common-java5-3.5.4.jar (18 kB at 226 kB/s)
+Progress (2): 95/208 kB | 63/256 kBProgress (2): 99/208 kB | 63/256 kBProgress (2): 104/208 kB | 63/256 kBProgress (2): 108/208 kB | 63/256 kBProgress (2): 112/208 kB | 63/256 kBProgress (2): 116/208 kB | 63/256 kBProgress (2): 116/208 kB | 67/256 kBProgress (2): 121/208 kB | 67/256 kBProgress (2): 121/208 kB | 72/256 kBProgress (2): 125/208 kB | 72/256 kBProgress (2): 125/208 kB | 76/256 kBProgress (2): 125/208 kB | 80/256 kBProgress (2): 125/208 kB | 84/256 kBProgress (2): 125/208 kB | 89/256 kBProgress (2): 129/208 kB | 89/256 kBProgress (2): 129/208 kB | 93/256 kBProgress (2): 133/208 kB | 93/256 kBProgress (2): 133/208 kB | 97/256 kBProgress (2): 133/208 kB | 101/256 kBProgress (2): 137/208 kB | 101/256 kBProgress (2): 137/208 kB | 105/256 kBProgress (2): 142/208 kB | 105/256 kBProgress (2): 142/208 kB | 110/256 kBProgress (2): 146/208 kB | 110/256 kBProgress (2): 146/208 kB | 114/256 kBProgress (2): 150/208 kB | 114/256 kBProgress (2): 150/208 kB | 118/256 kBProgress (2): 150/208 kB | 122/256 kBProgress (2): 154/208 kB | 122/256 kBProgress (2): 154/208 kB | 127/256 kBProgress (2): 159/208 kB | 127/256 kBProgress (2): 163/208 kB | 127/256 kBProgress (2): 167/208 kB | 127/256 kBProgress (2): 171/208 kB | 127/256 kBProgress (2): 175/208 kB | 127/256 kBProgress (2): 180/208 kB | 127/256 kBProgress (2): 184/208 kB | 127/256 kBProgress (2): 188/208 kB | 127/256 kBProgress (2): 192/208 kB | 127/256 kBProgress (2): 192/208 kB | 131/256 kBProgress (2): 197/208 kB | 131/256 kBProgress (2): 201/208 kB | 131/256 kBProgress (2): 205/208 kB | 131/256 kBProgress (2): 205/208 kB | 135/256 kBProgress (2): 208 kB | 135/256 kB    Progress (2): 208 kB | 139/256 kBProgress (2): 208 kB | 144/256 kBProgress (2): 208 kB | 148/256 kBProgress (2): 208 kB | 152/256 kBProgress (2): 208 kB | 156/256 kBProgress (2): 208 kB | 160/256 kBProgress (2): 208 kB | 164/256 kBProgress (2): 208 kB | 168/256 kBProgress (2): 208 kB | 173/256 kBProgress (2): 208 kB | 177/256 kBProgress (2): 208 kB | 181/256 kBProgress (2): 208 kB | 185/256 kBProgress (2): 208 kB | 189/256 kBProgress (2): 208 kB | 194/256 kBProgress (2): 208 kB | 198/256 kBProgress (2): 208 kB | 202/256 kBProgress (2): 208 kB | 206/256 kBProgress (2): 208 kB | 211/256 kBProgress (2): 208 kB | 215/256 kB                                 Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/1.12.1/junit-platform-launcher-1.12.1.jar (208 kB at 2.4 MB/s)
+Progress (1): 219/256 kBProgress (1): 223/256 kBProgress (1): 240/256 kBProgress (1): 256 kB                        Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-engine/1.12.1/junit-platform-engine-1.12.1.jar (256 kB at 2.7 MB/s)
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.example.ExampleResourceTest
+2025-12-20 20:54:39,933 INFO  [org.hib.jpa.int.uti.LogHelper] (main) HHH000204: Processing PersistenceUnitInfo [name: <default>]
+2025-12-20 20:54:40,114 INFO  [org.hib.Version] (main) HHH000412: Hibernate ORM core version 7.1.6.Final
+2025-12-20 20:54:40,370 INFO  [org.hib.orm.con.pooling] (main) HHH10001005: Database info:
+	Database JDBC URL [undefined/unknown]
+	Database driver: undefined/unknown
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: unknown/unknown
+	Autocommit mode: undefined/unknown
+	Isolation level: <unknown>
+	JDBC fetch size: undefined/unknown
+	Pool: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2025-12-20 20:54:40,647 INFO  [org.hib.val.int.uti.Version] (main) HV000001: Hibernate Validator 9.0.1.Final
+2025-12-20 20:54:40,808 INFO  [io.und.websockets] (main) UT026003: Adding annotated server endpoint class com.example.StartWebSocket for path /start-websocket/{name}
+2025-12-20 20:54:40,994 WARN  [io.qua.config] (main) Unrecognized configuration key "quarkus.http.cors.max-age" was provided; it will be ignored; verify that the dependency extension for this configuration is set or that you did not make a typo
+2025-12-20 20:54:41,006 WARN  [io.qua.config] (main) The "quarkus.hibernate-orm.database.generation" config property is deprecated and should not be used anymore.
+2025-12-20 20:54:41,900 INFO  [org.fly.cor.FlywayExecutor] (main) Database: jdbc:h2:mem:qr_restaurant (H2 2.4)
+2025-12-20 20:54:41,908 WARN  [org.fly.cor.int.dat.bas.Database] (main) Using H2 2.4.240 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2025-12-20 20:54:41,958 INFO  [org.fly.cor.int.sch.JdbcTableSchemaHistory] (main) Schema history table "PUBLIC"."flyway_schema_history" does not exist yet
+2025-12-20 20:54:41,962 INFO  [org.fly.cor.int.com.DbValidate] (main) Successfully validated 3 migrations (execution time 00:00.024s)
+2025-12-20 20:54:41,974 INFO  [org.fly.cor.int.sch.JdbcTableSchemaHistory] (main) Creating Schema History table "PUBLIC"."flyway_schema_history" ...
+2025-12-20 20:54:42,016 INFO  [org.fly.cor.int.com.DbMigrate] (main) Current version of schema "PUBLIC": << Empty Schema >>
+2025-12-20 20:54:42,029 INFO  [org.fly.cor.int.com.DbMigrate] (main) Migrating schema "PUBLIC" to version "1 - init"
+2025-12-20 20:54:42,066 INFO  [org.fly.cor.int.com.DbMigrate] (main) Migrating schema "PUBLIC" to version "2 - menu item picture description"
+2025-12-20 20:54:42,091 INFO  [org.fly.cor.int.com.DbMigrate] (main) Migrating schema "PUBLIC" to version "3 - billing"
+2025-12-20 20:54:42,135 INFO  [org.fly.cor.int.com.DbMigrate] (main) Successfully applied 3 migrations to schema "PUBLIC", now at version v3 (execution time 00:00.061s)
+? Data seeding completed:
+   - Tables: 6
+   - Menu Items: 10
+   - Staff: 6
+   - Bills: 389
+   - Payments: 389
+2025-12-20 20:54:46,256 INFO  [io.quarkus] (main) qr-restaurant-backend 1.0-SNAPSHOT on JVM (powered by Quarkus 3.29.2) started in 13.599s. Listening on: http://localhost:8081
+2025-12-20 20:54:46,257 INFO  [io.quarkus] (main) Profile test activated. 
+2025-12-20 20:54:46,257 INFO  [io.quarkus] (main) Installed features: [agroal, cdi, compose, flyway, hibernate-orm, hibernate-orm-panache, hibernate-validator, jacoco, jdbc-h2, jdbc-postgresql, narayana-jta, rest, rest-jackson, security, security-properties-file, smallrye-context-propagation, smallrye-openapi, swagger-ui, vertx, websockets, websockets-client]
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.224 s -- in com.example.ExampleResourceTest
+[INFO] Running com.example.guestsession.service.GuestSessionServiceTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (C:\Users\Khoip\.m2\repository\net\bytebuddy\byte-buddy-agent\1.17.7\byte-buddy-agent-1.17.7.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.996 s -- in com.example.guestsession.service.GuestSessionServiceTest
+[INFO] Running com.example.manager.service.RevenueReportServiceTest
+2025-12-20 20:54:48,922 WARN  [org.hib.orm.jdb.error] (main) HHH000247: ErrorCode: 23502, SQLState: 23502
+2025-12-20 20:54:48,922 WARN  [org.hib.orm.jdb.error] (main) NULL not allowed for column "NAME"; SQL statement:
+insert into tables (active,capacity,code,location,name,status,id) values (?,?,?,?,?,?,?) [23502-240]
+2025-12-20 20:54:48,931 WARN  [com.arj.ats.arjuna] (main) ARJUNA012125: TwoPhaseCoordinator.beforeCompletion - failed for SynchronizationImple< 0:ffff0a5e3801:e971:6946ff03:10, org.hibernate.resource.transaction.backend.jta.internal.synchronization.RegisteredSynchronization@5c512d91 >: org.hibernate.exception.ConstraintViolationException: could not execute statement [NULL not allowed for column "NAME"; SQL statement:
+insert into tables (active,capacity,code,location,name,status,id) values (?,?,?,?,?,?,?) [23502-240]] [insert into tables (active,capacity,code,location,name,status,id) values (?,?,?,?,?,?,?)]
+	at org.hibernate.dialect.H2Dialect.lambda$buildSQLExceptionConversionDelegate$1(H2Dialect.java:849)
+	at org.hibernate.exception.internal.StandardSQLExceptionConverter.convert(StandardSQLExceptionConverter.java:34)
+	at org.hibernate.engine.jdbc.spi.SqlExceptionHelper.convert(SqlExceptionHelper.java:115)
+	at org.hibernate.engine.jdbc.internal.ResultSetReturnImpl.executeUpdate(ResultSetReturnImpl.java:193)
+	at org.hibernate.engine.jdbc.mutation.internal.AbstractMutationExecutor.performNonBatchedMutation(AbstractMutationExecutor.java:148)
+	at org.hibernate.engine.jdbc.mutation.internal.MutationExecutorSingleNonBatched.performNonBatchedOperations(MutationExecutorSingleNonBatched.java:53)
+	at org.hibernate.engine.jdbc.mutation.internal.AbstractMutationExecutor.execute(AbstractMutationExecutor.java:66)
+	at org.hibernate.engine.jdbc.mutation.internal.AbstractMutationExecutor.execute(AbstractMutationExecutor.java:55)
+	at org.hibernate.persister.entity.mutation.InsertCoordinatorStandard.doStaticInserts(InsertCoordinatorStandard.java:191)
+	at org.hibernate.persister.entity.mutation.InsertCoordinatorStandard.coordinateInsert(InsertCoordinatorStandard.java:129)
+	at org.hibernate.persister.entity.mutation.InsertCoordinatorStandard.insert(InsertCoordinatorStandard.java:101)
+	at org.hibernate.action.internal.EntityInsertAction.execute(EntityInsertAction.java:113)
+	at org.hibernate.engine.spi.ActionQueue.executeActions(ActionQueue.java:646)
+	at org.hibernate.engine.spi.ActionQueue.executeActions(ActionQueue.java:513)
+	at org.hibernate.event.internal.AbstractFlushingEventListener.performExecutions(AbstractFlushingEventListener.java:378)
+	at org.hibernate.event.internal.DefaultFlushEventListener.onFlush(DefaultFlushEventListener.java:39)
+	at org.hibernate.event.service.internal.EventListenerGroupImpl.fireEventOnEachListener(EventListenerGroupImpl.java:140)
+	at org.hibernate.internal.SessionImpl.doFlush(SessionImpl.java:1447)
+	at org.hibernate.internal.SessionImpl.managedFlush(SessionImpl.java:488)
+	at org.hibernate.internal.SessionImpl.flushBeforeTransactionCompletion(SessionImpl.java:2325)
+	at org.hibernate.internal.SessionImpl.beforeTransactionCompletion(SessionImpl.java:2033)
+	at org.hibernate.engine.jdbc.internal.JdbcCoordinatorImpl.beforeTransactionCompletion(JdbcCoordinatorImpl.java:394)
+	at org.hibernate.resource.transaction.backend.jta.internal.JtaTransactionCoordinatorImpl.beforeCompletion(JtaTransactionCoordinatorImpl.java:328)
+	at org.hibernate.resource.transaction.backend.jta.internal.synchronization.SynchronizationCallbackCoordinatorNonTrackingImpl.beforeCompletion(SynchronizationCallbackCoordinatorNonTrackingImpl.java:39)
+	at org.hibernate.resource.transaction.backend.jta.internal.synchronization.RegisteredSynchronization.beforeCompletion(RegisteredSynchronization.java:33)
+	at com.arjuna.ats.internal.jta.resources.arjunacore.SynchronizationImple.beforeCompletion(SynchronizationImple.java:52)
+	at com.arjuna.ats.arjuna.coordinator.TwoPhaseCoordinator.beforeCompletion(TwoPhaseCoordinator.java:348)
+	at com.arjuna.ats.arjuna.coordinator.TwoPhaseCoordinator.end(TwoPhaseCoordinator.java:66)
+	at com.arjuna.ats.arjuna.AtomicAction.commit(AtomicAction.java:135)
+	at com.arjuna.ats.internal.jta.transaction.arjunacore.TransactionImple.commitAndDisassociate(TransactionImple.java:1315)
+	at com.arjuna.ats.internal.jta.transaction.arjunacore.BaseTransaction.commit(BaseTransaction.java:104)
+	at io.quarkus.narayana.jta.runtime.NotifyingTransactionManager.commit(NotifyingTransactionManager.java:70)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorBase.endTransaction(TransactionalInterceptorBase.java:406)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorBase.invokeInOurTx(TransactionalInterceptorBase.java:175)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorBase.invokeInOurTx(TransactionalInterceptorBase.java:107)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorRequired.doIntercept(TransactionalInterceptorRequired.java:38)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorBase.intercept(TransactionalInterceptorBase.java:61)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorRequired.intercept(TransactionalInterceptorRequired.java:32)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorRequired_Bean.intercept(Unknown Source)
+	at io.quarkus.arc.impl.InterceptorInvocation.invoke(InterceptorInvocation.java:42)
+	at io.quarkus.arc.impl.AroundInvokeInvocationContext.perform(AroundInvokeInvocationContext.java:30)
+	at io.quarkus.arc.impl.InvocationContexts.performAroundInvoke(InvocationContexts.java:27)
+	at com.example.manager.service.RevenueReportServiceTest_Subclass.createPaidBillWithItemsAndPayment(Unknown Source)
+	at com.example.manager.service.RevenueReportServiceTest.getRevenueSummary_CalculatesCorrectly(RevenueReportServiceTest.java:49)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at io.quarkus.test.junit.QuarkusTestExtension.runExtensionMethod(QuarkusTestExtension.java:998)
+	at io.quarkus.test.junit.QuarkusTestExtension.interceptTestMethod(QuarkusTestExtension.java:846)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:112)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:94)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:161)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:152)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:91)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:112)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:94)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:93)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:87)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$4(TestMethodTestDescriptor.java:221)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:217)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:159)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:70)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:157)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:147)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:145)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:101)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:161)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:147)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:145)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:101)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:161)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:147)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:145)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:101)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:35)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:54)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.executeEngine(EngineExecutionOrchestrator.java:230)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.failOrExecuteEngine(EngineExecutionOrchestrator.java:204)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:172)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:101)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:64)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:150)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:63)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:109)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:91)
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47)
+	at org.junit.platform.launcher.core.InterceptingLauncher.lambda$execute$1(InterceptingLauncher.java:39)
+	at org.junit.platform.launcher.core.ClasspathAlignmentCheckingLauncherInterceptor.intercept(ClasspathAlignmentCheckingLauncherInterceptor.java:25)
+	at org.junit.platform.launcher.core.InterceptingLauncher.execute(InterceptingLauncher.java:38)
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47)
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.executeWithoutCancellationToken(LauncherAdapter.java:60)
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapter.java:52)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162)
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495)
+Caused by: org.h2.jdbc.JdbcSQLIntegrityConstraintViolationException: NULL not allowed for column "NAME"; SQL statement:
+insert into tables (active,capacity,code,location,name,status,id) values (?,?,?,?,?,?,?) [23502-240]
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:520)
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:489)
+	at org.h2.message.DbException.get(DbException.java:223)
+	at org.h2.message.DbException.get(DbException.java:199)
+	at org.h2.table.Column.validateConvertUpdateSequence(Column.java:406)
+	at org.h2.table.Table.convertInsertRow(Table.java:948)
+	at org.h2.command.dml.Insert.insertRows(Insert.java:167)
+	at org.h2.command.dml.Insert.update(Insert.java:135)
+	at org.h2.command.dml.DataChangeStatement.update(DataChangeStatement.java:77)
+	at org.h2.command.CommandContainer.update(CommandContainer.java:139)
+	at org.h2.command.Command.executeUpdate(Command.java:306)
+	at org.h2.command.Command.executeUpdate(Command.java:250)
+	at org.h2.jdbc.JdbcPreparedStatement.executeUpdateInternal(JdbcPreparedStatement.java:213)
+	at org.h2.jdbc.JdbcPreparedStatement.executeUpdate(JdbcPreparedStatement.java:172)
+	at io.agroal.pool.wrapper.PreparedStatementWrapper.executeUpdate(PreparedStatementWrapper.java:90)
+	at org.hibernate.engine.jdbc.internal.ResultSetReturnImpl.executeUpdate(ResultSetReturnImpl.java:190)
+	... 117 more
+
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.221 s <<< FAILURE! -- in com.example.manager.service.RevenueReportServiceTest
+[ERROR] com.example.manager.service.RevenueReportServiceTest.getRevenueSummary_CalculatesCorrectly -- Time elapsed: 0.212 s <<< ERROR!
+io.quarkus.arc.ArcUndeclaredThrowableException: Error invoking subclass method
+	at com.example.manager.service.RevenueReportServiceTest_Subclass.createPaidBillWithItemsAndPayment(Unknown Source)
+	at com.example.manager.service.RevenueReportServiceTest.getRevenueSummary_CalculatesCorrectly(RevenueReportServiceTest.java:49)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at io.quarkus.test.junit.QuarkusTestExtension.runExtensionMethod(QuarkusTestExtension.java:998)
+	at io.quarkus.test.junit.QuarkusTestExtension.interceptTestMethod(QuarkusTestExtension.java:846)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	Suppressed: org.hibernate.exception.ConstraintViolationException: could not execute statement [NULL not allowed for column "NAME"; SQL statement:
+insert into tables (active,capacity,code,location,name,status,id) values (?,?,?,?,?,?,?) [23502-240]] [insert into tables (active,capacity,code,location,name,status,id) values (?,?,?,?,?,?,?)]
+		at org.hibernate.dialect.H2Dialect.lambda$buildSQLExceptionConversionDelegate$1(H2Dialect.java:849)
+		at org.hibernate.exception.internal.StandardSQLExceptionConverter.convert(StandardSQLExceptionConverter.java:34)
+		at org.hibernate.engine.jdbc.spi.SqlExceptionHelper.convert(SqlExceptionHelper.java:115)
+		at org.hibernate.engine.jdbc.internal.ResultSetReturnImpl.executeUpdate(ResultSetReturnImpl.java:193)
+		at org.hibernate.engine.jdbc.mutation.internal.AbstractMutationExecutor.performNonBatchedMutation(AbstractMutationExecutor.java:148)
+		at org.hibernate.engine.jdbc.mutation.internal.MutationExecutorSingleNonBatched.performNonBatchedOperations(MutationExecutorSingleNonBatched.java:53)
+		at org.hibernate.engine.jdbc.mutation.internal.AbstractMutationExecutor.execute(AbstractMutationExecutor.java:66)
+		at org.hibernate.engine.jdbc.mutation.internal.AbstractMutationExecutor.execute(AbstractMutationExecutor.java:55)
+		at org.hibernate.persister.entity.mutation.InsertCoordinatorStandard.doStaticInserts(InsertCoordinatorStandard.java:191)
+		at org.hibernate.persister.entity.mutation.InsertCoordinatorStandard.coordinateInsert(InsertCoordinatorStandard.java:129)
+		at org.hibernate.persister.entity.mutation.InsertCoordinatorStandard.insert(InsertCoordinatorStandard.java:101)
+		at org.hibernate.action.internal.EntityInsertAction.execute(EntityInsertAction.java:113)
+		at org.hibernate.engine.spi.ActionQueue.executeActions(ActionQueue.java:646)
+		at org.hibernate.engine.spi.ActionQueue.executeActions(ActionQueue.java:513)
+		at org.hibernate.event.internal.AbstractFlushingEventListener.performExecutions(AbstractFlushingEventListener.java:378)
+		at org.hibernate.event.internal.DefaultFlushEventListener.onFlush(DefaultFlushEventListener.java:39)
+		at org.hibernate.event.service.internal.EventListenerGroupImpl.fireEventOnEachListener(EventListenerGroupImpl.java:140)
+		at org.hibernate.internal.SessionImpl.doFlush(SessionImpl.java:1447)
+		at org.hibernate.internal.SessionImpl.managedFlush(SessionImpl.java:488)
+		at org.hibernate.internal.SessionImpl.flushBeforeTransactionCompletion(SessionImpl.java:2325)
+		at org.hibernate.internal.SessionImpl.beforeTransactionCompletion(SessionImpl.java:2033)
+		at org.hibernate.engine.jdbc.internal.JdbcCoordinatorImpl.beforeTransactionCompletion(JdbcCoordinatorImpl.java:394)
+		at org.hibernate.resource.transaction.backend.jta.internal.JtaTransactionCoordinatorImpl.beforeCompletion(JtaTransactionCoordinatorImpl.java:328)
+		at org.hibernate.resource.transaction.backend.jta.internal.synchronization.SynchronizationCallbackCoordinatorNonTrackingImpl.beforeCompletion(SynchronizationCallbackCoordinatorNonTrackingImpl.java:39)
+		at org.hibernate.resource.transaction.backend.jta.internal.synchronization.RegisteredSynchronization.beforeCompletion(RegisteredSynchronization.java:33)
+		at com.arjuna.ats.internal.jta.resources.arjunacore.SynchronizationImple.beforeCompletion(SynchronizationImple.java:52)
+		at com.arjuna.ats.arjuna.coordinator.TwoPhaseCoordinator.beforeCompletion(TwoPhaseCoordinator.java:348)
+		at com.arjuna.ats.arjuna.coordinator.TwoPhaseCoordinator.end(TwoPhaseCoordinator.java:66)
+		at com.arjuna.ats.arjuna.AtomicAction.commit(AtomicAction.java:135)
+		at com.arjuna.ats.internal.jta.transaction.arjunacore.TransactionImple.commitAndDisassociate(TransactionImple.java:1315)
+		at com.arjuna.ats.internal.jta.transaction.arjunacore.BaseTransaction.commit(BaseTransaction.java:104)
+		at io.quarkus.narayana.jta.runtime.NotifyingTransactionManager.commit(NotifyingTransactionManager.java:70)
+		at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorBase.endTransaction(TransactionalInterceptorBase.java:406)
+		at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorBase.invokeInOurTx(TransactionalInterceptorBase.java:175)
+		at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorBase.invokeInOurTx(TransactionalInterceptorBase.java:107)
+		at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorRequired.doIntercept(TransactionalInterceptorRequired.java:38)
+		at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorBase.intercept(TransactionalInterceptorBase.java:61)
+		at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorRequired.intercept(TransactionalInterceptorRequired.java:32)
+		at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorRequired_Bean.intercept(Unknown Source)
+		at io.quarkus.arc.impl.InterceptorInvocation.invoke(InterceptorInvocation.java:42)
+		at io.quarkus.arc.impl.AroundInvokeInvocationContext.perform(AroundInvokeInvocationContext.java:30)
+		at io.quarkus.arc.impl.InvocationContexts.performAroundInvoke(InvocationContexts.java:27)
+		... 7 more
+	Caused by: org.h2.jdbc.JdbcSQLIntegrityConstraintViolationException: NULL not allowed for column "NAME"; SQL statement:
+insert into tables (active,capacity,code,location,name,status,id) values (?,?,?,?,?,?,?) [23502-240]
+		at org.h2.message.DbException.getJdbcSQLException(DbException.java:520)
+		at org.h2.message.DbException.getJdbcSQLException(DbException.java:489)
+		at org.h2.message.DbException.get(DbException.java:223)
+		at org.h2.message.DbException.get(DbException.java:199)
+		at org.h2.table.Column.validateConvertUpdateSequence(Column.java:406)
+		at org.h2.table.Table.convertInsertRow(Table.java:948)
+		at org.h2.command.dml.Insert.insertRows(Insert.java:167)
+		at org.h2.command.dml.Insert.update(Insert.java:135)
+		at org.h2.command.dml.DataChangeStatement.update(DataChangeStatement.java:77)
+		at org.h2.command.CommandContainer.update(CommandContainer.java:139)
+		at org.h2.command.Command.executeUpdate(Command.java:306)
+		at org.h2.command.Command.executeUpdate(Command.java:250)
+		at org.h2.jdbc.JdbcPreparedStatement.executeUpdateInternal(JdbcPreparedStatement.java:213)
+		at org.h2.jdbc.JdbcPreparedStatement.executeUpdate(JdbcPreparedStatement.java:172)
+		at io.agroal.pool.wrapper.PreparedStatementWrapper.executeUpdate(PreparedStatementWrapper.java:90)
+		at org.hibernate.engine.jdbc.internal.ResultSetReturnImpl.executeUpdate(ResultSetReturnImpl.java:190)
+		... 45 more
+Caused by: jakarta.transaction.RollbackException: ARJUNA016053: Could not commit transaction.
+	at com.arjuna.ats.internal.jta.transaction.arjunacore.TransactionImple.commitAndDisassociate(TransactionImple.java:1327)
+	at com.arjuna.ats.internal.jta.transaction.arjunacore.BaseTransaction.commit(BaseTransaction.java:104)
+	at io.quarkus.narayana.jta.runtime.NotifyingTransactionManager.commit(NotifyingTransactionManager.java:70)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorBase.endTransaction(TransactionalInterceptorBase.java:406)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorBase.invokeInOurTx(TransactionalInterceptorBase.java:175)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorBase.invokeInOurTx(TransactionalInterceptorBase.java:107)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorRequired.doIntercept(TransactionalInterceptorRequired.java:38)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorBase.intercept(TransactionalInterceptorBase.java:61)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorRequired.intercept(TransactionalInterceptorRequired.java:32)
+	at io.quarkus.narayana.jta.runtime.interceptor.TransactionalInterceptorRequired_Bean.intercept(Unknown Source)
+	at io.quarkus.arc.impl.InterceptorInvocation.invoke(InterceptorInvocation.java:42)
+	at io.quarkus.arc.impl.AroundInvokeInvocationContext.perform(AroundInvokeInvocationContext.java:30)
+	at io.quarkus.arc.impl.InvocationContexts.performAroundInvoke(InvocationContexts.java:27)
+	... 7 more
+Caused by: [CIRCULAR REFERENCE: org.hibernate.exception.ConstraintViolationException: could not execute statement [NULL not allowed for column "NAME"; SQL statement:
+insert into tables (active,capacity,code,location,name,status,id) values (?,?,?,?,?,?,?) [23502-240]] [insert into tables (active,capacity,code,location,name,status,id) values (?,?,?,?,?,?,?)]]
+
+[INFO] Running com.example.menu.service.MenuServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.201 s -- in com.example.menu.service.MenuServiceTest
+[INFO] Running com.example.order.service.OrderServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.455 s -- in com.example.order.service.OrderServiceTest
+[INFO] Running com.example.payment.service.BillingServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.310 s -- in com.example.payment.service.BillingServiceTest
+[INFO] Running com.example.staff.service.StaffServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.277 s -- in com.example.staff.service.StaffServiceTest
+2025-12-20 20:54:51,279 INFO  [io.quarkus] (main) qr-restaurant-backend stopped in 0.063s
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Errors: 
+[ERROR]   RevenueReportServiceTest.getRevenueSummary_CalculatesCorrectly:49 » ArcUndeclaredThrowable Error invoking subclass method
+[INFO] 
+[ERROR] Tests run: 25, Failures: 0, Errors: 1, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  34.473 s
+[INFO] Finished at: 2025-12-20T20:54:52+01:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.4:test (default-test) on project qr-restaurant-backend: 
+[ERROR] 
+[ERROR] See C:\Users\Khoip\OneDrive - dau\Dokumente\AI\6Semester\qr-restaurant\qr-restaurant-backend-antigravity\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

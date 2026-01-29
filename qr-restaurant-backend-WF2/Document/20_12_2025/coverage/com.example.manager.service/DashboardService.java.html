@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DashboardService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">qr-restaurant-backend</a> &gt; <a href="index.source.html" class="el_package">com.example.manager.service</a> &gt; <span class="el_source">DashboardService.java</span></div><h1>DashboardService.java</h1><pre class="source lang-java linenums">package com.example.manager.service;
+
+import com.example.common.domain.BillStatus;
+import com.example.manager.rest.DashboardSummaryResponse;
+import com.example.manager.rest.DashboardSummaryResponse.*;
+import com.example.payment.model.Bill;
+import com.example.payment.repository.BillRepository;
+import com.example.order.repository.OrderItemRepository;
+import com.example.table.repository.TableRepository;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+@ApplicationScoped
+<span class="nc" id="L20">public class DashboardService {</span>
+
+    @Inject
+    BillRepository billRepository;
+
+    @Inject
+    OrderItemRepository orderItemRepository;
+
+    @Inject
+    TableRepository tableRepository;
+
+    public DashboardSummaryResponse getSummary(String period) {
+<span class="nc" id="L32">        LocalDate today = LocalDate.now();</span>
+<span class="nc" id="L33">        LocalDate date = today;</span>
+
+        // Calculate revenue
+<span class="nc" id="L36">        BigDecimal totalRevenue = calculateRevenue(date, period);</span>
+
+        // Calculate order count
+<span class="nc" id="L39">        int orderCount = calculateOrderCount(date, period);</span>
+
+        // Get bill statistics
+<span class="nc" id="L42">        BillStats billStats = getBillStats();</span>
+
+        // Get table statistics
+<span class="nc" id="L45">        TableStats tableStats = getTableStats();</span>
+
+        // Get top selling items (limit to 5)
+<span class="nc" id="L48">        List&lt;TopSellingItem&gt; topItems = getTopSellingItems(date, period, 5);</span>
+
+        // For simplicity, change calculation is set to 0.0 (would need historical data)
+<span class="nc" id="L51">        RevenueStats revenue = new RevenueStats(totalRevenue, 0.0, &quot;neutral&quot;);</span>
+<span class="nc" id="L52">        OrderStats orders = new OrderStats(orderCount, 0.0, &quot;neutral&quot;);</span>
+
+<span class="nc" id="L54">        return new DashboardSummaryResponse(</span>
+                period,
+                date,
+                revenue,
+                orders,
+                billStats,
+                tableStats,
+                topItems);
+    }
+
+    private BigDecimal calculateRevenue(LocalDate date, String period) {
+<span class="nc" id="L65">        OffsetDateTime startTime = getStartTime(date, period);</span>
+<span class="nc" id="L66">        OffsetDateTime endTime = getEndTime(date, period);</span>
+
+<span class="nc" id="L68">        List&lt;Bill&gt; bills = Bill.find(</span>
+                &quot;status = ?1 and createdAt &gt;= ?2 and createdAt &lt; ?3&quot;,
+                BillStatus.PAID,
+                startTime,
+<span class="nc" id="L72">                endTime).list();</span>
+
+<span class="nc" id="L74">        return bills.stream()</span>
+<span class="nc" id="L75">                .map(bill -&gt; bill.totalAmount)</span>
+<span class="nc" id="L76">                .reduce(BigDecimal.ZERO, BigDecimal::add);</span>
+    }
+
+    private int calculateOrderCount(LocalDate date, String period) {
+<span class="nc" id="L80">        OffsetDateTime startTime = getStartTime(date, period);</span>
+<span class="nc" id="L81">        OffsetDateTime endTime = getEndTime(date, period);</span>
+
+<span class="nc" id="L83">        return (int) orderItemRepository.find(</span>
+                &quot;createdAt &gt;= ?1 and createdAt &lt; ?2&quot;,
+                startTime,
+<span class="nc" id="L86">                endTime).count();</span>
+    }
+
+    private BillStats getBillStats() {
+<span class="nc" id="L90">        long open = Bill.count(&quot;status&quot;, BillStatus.OPEN);</span>
+<span class="nc" id="L91">        long paid = Bill.count(&quot;status&quot;, BillStatus.PAID);</span>
+<span class="nc" id="L92">        long total = Bill.count();</span>
+
+<span class="nc" id="L94">        return new BillStats((int) open, (int) paid, (int) total);</span>
+    }
+
+    private TableStats getTableStats() {
+<span class="nc" id="L98">        long total = tableRepository.count(&quot;active&quot;, true);</span>
+
+        // Get tables with open bills (occupied)
+<span class="nc" id="L101">        long occupied = Bill.find(&quot;status = ?1&quot;, BillStatus.OPEN)</span>
+<span class="nc" id="L102">                .list()</span>
+<span class="nc" id="L103">                .stream()</span>
+<span class="nc" id="L104">                .map(bill -&gt; ((Bill) bill).table.id)</span>
+<span class="nc" id="L105">                .distinct()</span>
+<span class="nc" id="L106">                .count();</span>
+
+<span class="nc" id="L108">        long available = total - occupied;</span>
+
+<span class="nc" id="L110">        return new TableStats((int) total, (int) occupied, (int) available);</span>
+    }
+
+    private List&lt;TopSellingItem&gt; getTopSellingItems(LocalDate date, String period, int limit) {
+<span class="nc" id="L114">        OffsetDateTime startTime = getStartTime(date, period);</span>
+<span class="nc" id="L115">        OffsetDateTime endTime = getEndTime(date, period);</span>
+
+        // Get all order items in period
+<span class="nc" id="L118">        List&lt;Object[]&gt; results = orderItemRepository.find(</span>
+                &quot;select o.menuItem.id, o.menuItem.name, sum(o.quantity), sum(o.menuItem.price * o.quantity) &quot; +
+                        &quot;from OrderItem o &quot; +
+                        &quot;where o.createdAt &gt;= ?1 and o.createdAt &lt; ?2 &quot; +
+                        &quot;group by o.menuItem.id, o.menuItem.name &quot; +
+                        &quot;order by sum(o.quantity) desc&quot;,
+                startTime,
+<span class="nc" id="L125">                endTime).project(Object[].class)</span>
+<span class="nc" id="L126">                .range(0, limit - 1)</span>
+<span class="nc" id="L127">                .list();</span>
+
+<span class="nc" id="L129">        List&lt;TopSellingItem&gt; topItems = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L130" title="All 2 branches missed.">        for (Object[] row : results) {</span>
+<span class="nc" id="L131">            topItems.add(new TopSellingItem(</span>
+                    (Long) row[0],
+                    (String) row[1],
+<span class="nc" id="L134">                    ((Number) row[2]).intValue(),</span>
+                    (BigDecimal) row[3]));
+<span class="nc" id="L136">        }</span>
+
+<span class="nc" id="L138">        return topItems;</span>
+    }
+
+    private OffsetDateTime getStartTime(LocalDate date, String period) {
+<span class="nc bnc" id="L142" title="All 5 branches missed.">        return switch (period != null ? period.toLowerCase() : &quot;today&quot;) {</span>
+<span class="nc" id="L143">            case &quot;week&quot; -&gt; date.minusDays(7).atStartOfDay().atOffset(OffsetDateTime.now().getOffset());</span>
+<span class="nc" id="L144">            case &quot;month&quot; -&gt; date.minusMonths(1).atStartOfDay().atOffset(OffsetDateTime.now().getOffset());</span>
+<span class="nc" id="L145">            default -&gt; date.atStartOfDay().atOffset(OffsetDateTime.now().getOffset());</span>
+        };
+    }
+
+    private OffsetDateTime getEndTime(LocalDate date, String period) {
+<span class="nc" id="L150">        return date.plusDays(1).atStartOfDay().atOffset(OffsetDateTime.now().getOffset());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

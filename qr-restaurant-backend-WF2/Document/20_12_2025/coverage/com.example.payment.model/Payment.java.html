@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Payment.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">qr-restaurant-backend</a> &gt; <a href="index.source.html" class="el_package">com.example.payment.model</a> &gt; <span class="el_source">Payment.java</span></div><h1>Payment.java</h1><pre class="source lang-java linenums">package com.example.payment.model;
+
+import com.example.common.domain.PaymentMethod;
+import com.example.common.domain.PaymentStatus;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import io.quarkus.hibernate.orm.panache.PanacheEntity;
+import jakarta.persistence.*;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+
+@Entity
+@jakarta.persistence.Table(name = &quot;payments&quot;)
+<span class="fc" id="L13">public class Payment extends PanacheEntity {</span>
+
+    @JsonIgnore
+    @ManyToOne(optional = false)
+    @JoinColumn(name = &quot;bill_id&quot;)
+    public Bill bill;
+
+    @Column(name = &quot;amount&quot;, precision = 12, scale = 2, nullable = false)
+    public BigDecimal amount;
+
+<span class="fc" id="L23">    @Column(name = &quot;currency&quot;, length = 3, nullable = false)</span>
+    public String currency = &quot;EUR&quot;;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;method&quot;, length = 30, nullable = false)
+    public PaymentMethod method;
+
+<span class="fc" id="L30">    @Enumerated(EnumType.STRING)</span>
+    @Column(name = &quot;status&quot;, length = 30, nullable = false)
+    public PaymentStatus status = PaymentStatus.PENDING;
+
+    @Column(name = &quot;provider&quot;, length = 100)
+    public String provider;
+
+    @Column(name = &quot;transaction_ref&quot;, length = 100)
+    public String transactionRef;
+
+<span class="fc" id="L40">    @Column(name = &quot;created_at&quot;, nullable = false)</span>
+<span class="fc" id="L41">    public OffsetDateTime createdAt = OffsetDateTime.now();</span>
+
+    @Column(name = &quot;paid_at&quot;)
+    public OffsetDateTime paidAt;
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

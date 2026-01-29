@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StaffService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">qr-restaurant-backend</a> &gt; <a href="index.source.html" class="el_package">com.example.staff.service</a> &gt; <span class="el_source">StaffService.java</span></div><h1>StaffService.java</h1><pre class="source lang-java linenums">package com.example.staff.service;
+
+import com.example.common.domain.StaffRole;
+import com.example.staff.model.Staff;
+import com.example.staff.repository.StaffRepository;
+import com.example.staff.rest.CreateStaffRequest;
+import com.example.staff.rest.UpdateStaffRequest;
+import io.quarkus.elytron.security.common.BcryptUtil;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+import jakarta.ws.rs.BadRequestException;
+import jakarta.ws.rs.NotFoundException;
+
+import java.util.List;
+
+@ApplicationScoped
+<span class="fc" id="L18">public class StaffService {</span>
+
+    @Inject
+    StaffRepository staffRepository;
+
+    public List&lt;Staff&gt; listAll(StaffRole role, Boolean active) {
+<span class="nc bnc" id="L24" title="All 4 branches missed.">        if (role != null &amp;&amp; active != null) {</span>
+<span class="nc" id="L25">            return staffRepository.listByRoleAndActive(role, active);</span>
+<span class="nc bnc" id="L26" title="All 2 branches missed.">        } else if (role != null) {</span>
+<span class="nc" id="L27">            return staffRepository.listByRole(role);</span>
+<span class="nc bnc" id="L28" title="All 2 branches missed.">        } else if (active != null) {</span>
+<span class="nc bnc" id="L29" title="All 2 branches missed.">            return active ? staffRepository.listActive() : staffRepository.find(&quot;active&quot;, false).list();</span>
+        }
+<span class="nc" id="L31">        return staffRepository.listAll();</span>
+    }
+
+    public Staff findById(Long id) {
+<span class="nc" id="L35">        Staff staff = staffRepository.findById(id);</span>
+<span class="nc bnc" id="L36" title="All 2 branches missed.">        if (staff == null) {</span>
+<span class="nc" id="L37">            throw new NotFoundException(&quot;Staff not found: &quot; + id);</span>
+        }
+<span class="nc" id="L39">        return staff;</span>
+    }
+
+    @Transactional
+    public Staff create(CreateStaffRequest request) {
+        // Check if username already exists
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        if (staffRepository.findByUsername(request.username).isPresent()) {</span>
+<span class="fc" id="L46">            throw new BadRequestException(&quot;Username already exists: &quot; + request.username);</span>
+        }
+
+        // Check if email already exists
+<span class="pc bpc" id="L50" title="1 of 2 branches missed.">        if (staffRepository.findByEmail(request.email).isPresent()) {</span>
+<span class="nc" id="L51">            throw new BadRequestException(&quot;Email already exists: &quot; + request.email);</span>
+        }
+
+<span class="fc" id="L54">        Staff staff = new Staff();</span>
+<span class="fc" id="L55">        staff.username = request.username;</span>
+<span class="fc" id="L56">        staff.displayName = request.displayName;</span>
+<span class="fc" id="L57">        staff.email = request.email;</span>
+<span class="fc" id="L58">        staff.role = request.role;</span>
+<span class="pc bpc" id="L59" title="1 of 2 branches missed.">        staff.active = request.active != null ? request.active : true;</span>
+
+        // Hash password with BCrypt (strength 12)
+<span class="fc" id="L62">        staff.passwordHash = BcryptUtil.bcryptHash(request.password, 12);</span>
+
+<span class="fc" id="L64">        staffRepository.persist(staff);</span>
+<span class="fc" id="L65">        return staff;</span>
+    }
+
+    @Transactional
+    public Staff update(Long id, UpdateStaffRequest request) {
+<span class="nc" id="L70">        Staff staff = findById(id);</span>
+
+        // Check if email is being changed and if it's already taken
+<span class="nc bnc" id="L73" title="All 2 branches missed.">        if (!staff.email.equals(request.email)) {</span>
+<span class="nc bnc" id="L74" title="All 2 branches missed.">            if (staffRepository.findByEmail(request.email).isPresent()) {</span>
+<span class="nc" id="L75">                throw new BadRequestException(&quot;Email already exists: &quot; + request.email);</span>
+            }
+        }
+
+<span class="nc" id="L79">        staff.displayName = request.displayName;</span>
+<span class="nc" id="L80">        staff.email = request.email;</span>
+<span class="nc" id="L81">        staff.role = request.role;</span>
+<span class="nc bnc" id="L82" title="All 2 branches missed.">        if (request.active != null) {</span>
+<span class="nc" id="L83">            staff.active = request.active;</span>
+        }
+
+<span class="nc" id="L86">        return staff;</span>
+    }
+
+    @Transactional
+    public Staff toggleStatus(Long id, boolean active) {
+<span class="nc" id="L91">        Staff staff = findById(id);</span>
+<span class="nc" id="L92">        staff.active = active;</span>
+<span class="nc" id="L93">        return staff;</span>
+    }
+
+    // Helper method for future authentication
+    // Helper method for future authentication
+    public java.util.Optional&lt;Staff&gt; verifyPassword(String username, String password) {
+<span class="fc" id="L99">        return staffRepository.findByUsername(username)</span>
+<span class="fc" id="L100">                .filter(staff -&gt; staff.active) // Only allow active staff</span>
+<span class="fc" id="L101">                .filter(staff -&gt; BcryptUtil.matches(password, staff.passwordHash));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

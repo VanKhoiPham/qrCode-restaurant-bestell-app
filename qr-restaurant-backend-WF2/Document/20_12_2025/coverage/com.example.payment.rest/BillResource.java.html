@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BillResource.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">qr-restaurant-backend</a> &gt; <a href="index.source.html" class="el_package">com.example.payment.rest</a> &gt; <span class="el_source">BillResource.java</span></div><h1>BillResource.java</h1><pre class="source lang-java linenums">package com.example.payment.rest;
+
+import com.example.common.domain.BillStatus;
+import com.example.payment.model.Bill;
+import com.example.payment.model.BillItem;
+import com.example.payment.repository.BillRepository;
+import com.example.payment.service.BillingService;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
+
+import java.util.List;
+
+@Path(&quot;/bills&quot;)
+@Consumes(MediaType.APPLICATION_JSON)
+@Produces(MediaType.APPLICATION_JSON)
+<span class="nc" id="L18">public class BillResource {</span>
+
+    @Inject
+    BillingService billingService;
+    @Inject
+    BillRepository billRepository;
+
+    @POST
+    @Transactional
+    public Bill createBill(CreateBillRequest req) {
+<span class="nc bnc" id="L28" title="All 4 branches missed.">        if (req == null || req.tableId == null) {</span>
+<span class="nc" id="L29">            throw new BadRequestException(&quot;tableId is required&quot;);</span>
+        }
+
+<span class="nc" id="L32">        return billingService.createBill(</span>
+                req.tableId,
+                req.guestSessionId, // null =&gt; bill cho cả bàn
+                req.note);
+    }
+
+    // Create empty bill when guest arrives
+    @POST
+    @Path(&quot;/guest/{guestSessionId}&quot;)
+    @Transactional
+    public Bill createGuestBill(@PathParam(&quot;guestSessionId&quot;) Long guestSessionId) {
+<span class="nc" id="L43">        return billingService.createEmptyBillForGuest(guestSessionId);</span>
+    }
+
+    // Lấy chi tiết 1 bill theo id
+    @GET
+    @Path(&quot;/{id}&quot;)
+    public Bill getBill(@PathParam(&quot;id&quot;) Long id) {
+<span class="nc" id="L50">        Bill bill = billRepository.findById(id);</span>
+<span class="nc bnc" id="L51" title="All 2 branches missed.">        if (bill == null) {</span>
+<span class="nc" id="L52">            throw new NotFoundException(&quot;Bill not found: &quot; + id);</span>
+        }
+<span class="nc" id="L54">        return bill;</span>
+    }
+
+    // List bill, có thể filter theo tableId và status
+    @GET
+    public List&lt;Bill&gt; listBills(@QueryParam(&quot;tableId&quot;) Long tableId,
+            @QueryParam(&quot;guestSessionId&quot;) Long guestSessionId,
+            @QueryParam(&quot;status&quot;) BillStatus status) {
+
+        // Ưu tiên lọc theo guestSession nếu được gửi lên (bill cho từng người)
+<span class="nc bnc" id="L64" title="All 4 branches missed.">        if (guestSessionId != null &amp;&amp; status != null) {</span>
+<span class="nc" id="L65">            return billRepository.listByGuestSessionAndStatus(guestSessionId, status);</span>
+<span class="nc bnc" id="L66" title="All 2 branches missed.">        } else if (guestSessionId != null) {</span>
+<span class="nc" id="L67">            return billRepository.listByGuestSession(guestSessionId);</span>
+        }
+
+        // Nếu không có guestSessionId, lọc theo tableId (bill cho cả bàn)
+<span class="nc bnc" id="L71" title="All 4 branches missed.">        if (tableId != null &amp;&amp; status != null) {</span>
+<span class="nc" id="L72">            return billRepository.listByTableAndStatus(tableId, status);</span>
+<span class="nc bnc" id="L73" title="All 2 branches missed.">        } else if (tableId != null) {</span>
+<span class="nc" id="L74">            return billRepository.listByTable(tableId);</span>
+<span class="nc bnc" id="L75" title="All 2 branches missed.">        } else if (status != null) {</span>
+<span class="nc" id="L76">            return billRepository.listByStatus(status);</span>
+        }
+
+<span class="nc" id="L79">        return billRepository.listAll();</span>
+    }
+
+    // Thêm món vào Bill
+    @POST
+    @Path(&quot;/{id}/items&quot;)
+    @Transactional
+    public BillItem addBillItem(@PathParam(&quot;id&quot;) Long billId,
+            AddBillItemRequest req) {
+<span class="nc bnc" id="L88" title="All 6 branches missed.">        if (req == null || req.menuItemId == null || req.quantity &lt;= 0) {</span>
+<span class="nc" id="L89">            throw new BadRequestException(&quot;menuItemId and positive quantity are required&quot;);</span>
+        }
+
+<span class="nc" id="L92">        BillItem item = billingService.addItemToBill(billId, req.menuItemId, req.quantity);</span>
+
+        // override description nếu FE gửi
+<span class="nc bnc" id="L95" title="All 4 branches missed.">        if (req.description != null &amp;&amp; !req.description.isBlank()) {</span>
+<span class="nc" id="L96">            item.description = req.description;</span>
+        }
+<span class="nc" id="L98">        return item;</span>
+    }
+
+    // Đóng Bill (thường sau khi thanh toán đủ)
+    @POST
+    @Path(&quot;/{id}/close&quot;)
+    @Transactional
+    public Bill closeBill(@PathParam(&quot;id&quot;) Long billId) {
+<span class="nc" id="L106">        billingService.closeBill(billId);</span>
+<span class="nc" id="L107">        Bill bill = billRepository.findById(billId);</span>
+<span class="nc bnc" id="L108" title="All 2 branches missed.">        if (bill == null) {</span>
+<span class="nc" id="L109">            throw new NotFoundException(&quot;Bill not found after close: &quot; + billId);</span>
+        }
+<span class="nc" id="L111">        return bill;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

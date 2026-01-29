@@ -1,0 +1,123 @@
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::staticFieldBase has been called by com.google.inject.internal.aop.HiddenClassDefiner (file:/C:/Users/Khoip/.m2/wrapper/dists/apache-maven-3.9.11/03d7e36a140982eea48e22c1dcac01d8862b2550b2939e09a0809bbc5182a5bc/lib/guice-5.1.0-classes.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.inject.internal.aop.HiddenClassDefiner
+WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------< com.example:qr-restaurant-backend >------------------
+[INFO] Building qr-restaurant-backend 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ qr-restaurant-backend ---
+[INFO] Deleting C:\Users\Khoip\OneDrive - dau\Dokumente\AI\6Semester\qr-restaurant\qr-restaurant-backend-antigravity\target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ qr-restaurant-backend ---
+[INFO] Copying 5 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.29.2:generate-code (default) @ qr-restaurant-backend ---
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ qr-restaurant-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 89 source files with javac [debug parameters release 21] to target\classes
+[INFO] 
+[INFO] --- quarkus:3.29.2:generate-code-tests (default) @ qr-restaurant-backend ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ qr-restaurant-backend ---
+[INFO] skip non existing resourceDirectory C:\Users\Khoip\OneDrive - dau\Dokumente\AI\6Semester\qr-restaurant\qr-restaurant-backend-antigravity\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ qr-restaurant-backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 8 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ qr-restaurant-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.example.ExampleResourceTest
+2025-12-20 20:56:03,673 INFO  [org.hib.jpa.int.uti.LogHelper] (main) HHH000204: Processing PersistenceUnitInfo [name: <default>]
+2025-12-20 20:56:03,841 INFO  [org.hib.Version] (main) HHH000412: Hibernate ORM core version 7.1.6.Final
+2025-12-20 20:56:04,164 INFO  [org.hib.orm.con.pooling] (main) HHH10001005: Database info:
+	Database JDBC URL [undefined/unknown]
+	Database driver: undefined/unknown
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: unknown/unknown
+	Autocommit mode: undefined/unknown
+	Isolation level: <unknown>
+	JDBC fetch size: undefined/unknown
+	Pool: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2025-12-20 20:56:04,421 INFO  [org.hib.val.int.uti.Version] (main) HV000001: Hibernate Validator 9.0.1.Final
+2025-12-20 20:56:04,585 INFO  [io.und.websockets] (main) UT026003: Adding annotated server endpoint class com.example.StartWebSocket for path /start-websocket/{name}
+2025-12-20 20:56:04,739 WARN  [io.qua.config] (main) Unrecognized configuration key "quarkus.http.cors.max-age" was provided; it will be ignored; verify that the dependency extension for this configuration is set or that you did not make a typo
+2025-12-20 20:56:04,775 WARN  [io.qua.config] (main) The "quarkus.hibernate-orm.database.generation" config property is deprecated and should not be used anymore.
+2025-12-20 20:56:05,367 INFO  [org.fly.cor.FlywayExecutor] (main) Database: jdbc:h2:mem:qr_restaurant (H2 2.4)
+2025-12-20 20:56:05,374 WARN  [org.fly.cor.int.dat.bas.Database] (main) Using H2 2.4.240 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2025-12-20 20:56:05,412 INFO  [org.fly.cor.int.sch.JdbcTableSchemaHistory] (main) Schema history table "PUBLIC"."flyway_schema_history" does not exist yet
+2025-12-20 20:56:05,416 INFO  [org.fly.cor.int.com.DbValidate] (main) Successfully validated 3 migrations (execution time 00:00.020s)
+2025-12-20 20:56:05,429 INFO  [org.fly.cor.int.sch.JdbcTableSchemaHistory] (main) Creating Schema History table "PUBLIC"."flyway_schema_history" ...
+2025-12-20 20:56:05,468 INFO  [org.fly.cor.int.com.DbMigrate] (main) Current version of schema "PUBLIC": << Empty Schema >>
+2025-12-20 20:56:05,479 INFO  [org.fly.cor.int.com.DbMigrate] (main) Migrating schema "PUBLIC" to version "1 - init"
+2025-12-20 20:56:05,512 INFO  [org.fly.cor.int.com.DbMigrate] (main) Migrating schema "PUBLIC" to version "2 - menu item picture description"
+2025-12-20 20:56:05,533 INFO  [org.fly.cor.int.com.DbMigrate] (main) Migrating schema "PUBLIC" to version "3 - billing"
+2025-12-20 20:56:05,549 INFO  [org.fly.cor.int.com.DbMigrate] (main) Successfully applied 3 migrations to schema "PUBLIC", now at version v3 (execution time 00:00.044s)
+? Data seeding completed:
+   - Tables: 6
+   - Menu Items: 10
+   - Staff: 6
+   - Bills: 389
+   - Payments: 389
+2025-12-20 20:56:09,952 INFO  [io.quarkus] (main) qr-restaurant-backend 1.0-SNAPSHOT on JVM (powered by Quarkus 3.29.2) started in 12.285s. Listening on: http://localhost:8081
+2025-12-20 20:56:09,952 INFO  [io.quarkus] (main) Profile test activated. 
+2025-12-20 20:56:09,952 INFO  [io.quarkus] (main) Installed features: [agroal, cdi, compose, flyway, hibernate-orm, hibernate-orm-panache, hibernate-validator, jacoco, jdbc-h2, jdbc-postgresql, narayana-jta, rest, rest-jackson, security, security-properties-file, smallrye-context-propagation, smallrye-openapi, swagger-ui, vertx, websockets, websockets-client]
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.940 s -- in com.example.ExampleResourceTest
+[INFO] Running com.example.guestsession.service.GuestSessionServiceTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (C:\Users\Khoip\.m2\repository\net\bytebuddy\byte-buddy-agent\1.17.7\byte-buddy-agent-1.17.7.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.105 s -- in com.example.guestsession.service.GuestSessionServiceTest
+[INFO] Running com.example.manager.service.RevenueReportServiceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.769 s -- in com.example.manager.service.RevenueReportServiceTest
+[INFO] Running com.example.menu.service.MenuServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.175 s -- in com.example.menu.service.MenuServiceTest
+[INFO] Running com.example.order.service.OrderServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.501 s -- in com.example.order.service.OrderServiceTest
+[INFO] Running com.example.payment.service.BillingServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.344 s -- in com.example.payment.service.BillingServiceTest
+[INFO] Running com.example.staff.service.StaffServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.424 s -- in com.example.staff.service.StaffServiceTest
+2025-12-20 20:56:15,649 INFO  [io.quarkus] (main) qr-restaurant-backend stopped in 0.055s
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ qr-restaurant-backend ---
+[INFO] Building jar: C:\Users\Khoip\OneDrive - dau\Dokumente\AI\6Semester\qr-restaurant\qr-restaurant-backend-antigravity\target\qr-restaurant-backend-1.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- quarkus:3.29.2:build (default) @ qr-restaurant-backend ---
+[WARNING] [io.quarkus.config] Unrecognized configuration key "quarkus.http.cors.max-age" was provided; it will be ignored; verify that the dependency extension for this configuration is set or that you did not make a typo
+[INFO] [io.quarkus.deployment.QuarkusAugmentor] Quarkus augmentation completed in 6980ms
+[INFO] 
+[INFO] --- failsafe:3.5.4:integration-test (default) @ qr-restaurant-backend ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- quarkus:3.29.2:native-image-agent (default) @ qr-restaurant-backend ---
+[INFO] Missing native-image-agent-base-config directory with native image agent configuration to transform
+[INFO] 
+[INFO] --- failsafe:3.5.4:verify (default) @ qr-restaurant-backend ---
+[INFO] Tests are skipped.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  43.181 s
+[INFO] Finished at: 2025-12-20T20:56:26+01:00
+[INFO] ------------------------------------------------------------------------

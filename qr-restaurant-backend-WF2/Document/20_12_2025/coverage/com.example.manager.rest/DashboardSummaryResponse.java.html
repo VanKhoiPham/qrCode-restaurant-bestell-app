@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DashboardSummaryResponse.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">qr-restaurant-backend</a> &gt; <a href="index.source.html" class="el_package">com.example.manager.rest</a> &gt; <span class="el_source">DashboardSummaryResponse.java</span></div><h1>DashboardSummaryResponse.java</h1><pre class="source lang-java linenums">package com.example.manager.rest;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+
+<span class="nc" id="L7">public record DashboardSummaryResponse(</span>
+        String period,
+        LocalDate date,
+        RevenueStats revenue,
+        OrderStats orders,
+        BillStats bills,
+        TableStats tables,
+        List&lt;TopSellingItem&gt; topSellingItems) {
+<span class="nc" id="L15">    public record RevenueStats(</span>
+            BigDecimal total,
+            Double change,
+            String changeType) {
+    }
+
+<span class="nc" id="L21">    public record OrderStats(</span>
+            int total,
+            Double change,
+            String changeType) {
+    }
+
+<span class="nc" id="L27">    public record BillStats(</span>
+            int open,
+            int paid,
+            int total) {
+    }
+
+<span class="nc" id="L33">    public record TableStats(</span>
+            int total,
+            int occupied,
+            int available) {
+    }
+
+<span class="nc" id="L39">    public record TopSellingItem(</span>
+            Long menuItemId,
+            String name,
+            int orders,
+            BigDecimal revenue) {
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

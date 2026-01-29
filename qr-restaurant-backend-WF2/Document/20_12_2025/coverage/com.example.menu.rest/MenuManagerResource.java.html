@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MenuManagerResource.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">qr-restaurant-backend</a> &gt; <a href="index.source.html" class="el_package">com.example.menu.rest</a> &gt; <span class="el_source">MenuManagerResource.java</span></div><h1>MenuManagerResource.java</h1><pre class="source lang-java linenums">package com.example.menu.rest;
+
+import com.example.menu.model.MenuItem;
+import com.example.menu.service.MenuService;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+
+import java.util.List;
+
+@Path(&quot;/api/manager/menu&quot;)
+@Consumes(MediaType.APPLICATION_JSON)
+@Produces(MediaType.APPLICATION_JSON)
+<span class="nc" id="L17">public class MenuManagerResource {</span>
+
+    @Inject
+    MenuService menuService;
+
+    @GET
+    public List&lt;MenuItemManagerResponse&gt; getAllMenuItems(
+            @QueryParam(&quot;category&quot;) String category,
+            @QueryParam(&quot;active&quot;) Boolean active) {
+<span class="nc" id="L26">        return menuService.listAll(category, active)</span>
+<span class="nc" id="L27">                .stream()</span>
+<span class="nc" id="L28">                .map(MenuItemManagerResponse::from)</span>
+<span class="nc" id="L29">                .toList();</span>
+    }
+
+    @GET
+    @Path(&quot;/{id}&quot;)
+    public MenuItemManagerResponse getMenuItem(@PathParam(&quot;id&quot;) Long id) {
+<span class="nc" id="L35">        MenuItem item = menuService.findById(id);</span>
+<span class="nc" id="L36">        return MenuItemManagerResponse.from(item);</span>
+    }
+
+    @POST
+    @Transactional
+    public Response createMenuItem(@Valid CreateMenuItemRequest request) {
+<span class="nc" id="L42">        MenuItem created = menuService.create(request);</span>
+<span class="nc" id="L43">        return Response.status(Response.Status.CREATED)</span>
+<span class="nc" id="L44">                .entity(MenuItemManagerResponse.from(created))</span>
+<span class="nc" id="L45">                .build();</span>
+    }
+
+    @PUT
+    @Path(&quot;/{id}&quot;)
+    @Transactional
+    public MenuItemManagerResponse updateMenuItem(
+            @PathParam(&quot;id&quot;) Long id,
+            @Valid UpdateMenuItemRequest request) {
+<span class="nc" id="L54">        MenuItem updated = menuService.update(id, request);</span>
+<span class="nc" id="L55">        return MenuItemManagerResponse.from(updated);</span>
+    }
+
+    @PATCH
+    @Path(&quot;/{id}/status&quot;)
+    @Transactional
+    public MenuItemManagerResponse toggleStatus(
+            @PathParam(&quot;id&quot;) Long id,
+            @Valid ToggleStatusRequest request) {
+<span class="nc" id="L64">        MenuItem updated = menuService.toggleStatus(id, request.active);</span>
+<span class="nc" id="L65">        return MenuItemManagerResponse.from(updated);</span>
+    }
+
+    @DELETE
+    @Path(&quot;/{id}&quot;)
+    @Transactional
+    public Response deleteMenuItem(@PathParam(&quot;id&quot;) Long id) {
+<span class="nc" id="L72">        menuService.softDelete(id);</span>
+<span class="nc" id="L73">        return Response.noContent().build();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

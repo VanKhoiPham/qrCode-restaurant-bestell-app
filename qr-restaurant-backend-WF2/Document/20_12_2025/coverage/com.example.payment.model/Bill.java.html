@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Bill.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">qr-restaurant-backend</a> &gt; <a href="index.source.html" class="el_package">com.example.payment.model</a> &gt; <span class="el_source">Bill.java</span></div><h1>Bill.java</h1><pre class="source lang-java linenums">package com.example.payment.model;
+
+import com.example.common.domain.BillStatus;
+import com.example.guestsession.model.GuestSession;
+import com.example.table.model.Table;
+import io.quarkus.hibernate.orm.panache.PanacheEntity;
+import jakarta.persistence.*;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@jakarta.persistence.Table(name = &quot;bills&quot;)
+<span class="fc" id="L15">public class Bill extends PanacheEntity {</span>
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = &quot;table_id&quot;)
+    public Table table;
+
+    // ✅ bill cho cả bàn: guestSession = null
+    // ✅ bill cho 1 khách: guestSession != null
+    @ManyToOne(optional = true)
+    @JoinColumn(name = &quot;guest_session_id&quot;)
+    public GuestSession guestSession;
+
+<span class="fc" id="L27">    @Enumerated(EnumType.STRING)</span>
+    @Column(name = &quot;status&quot;, length = 30, nullable = false)
+    public BillStatus status = BillStatus.OPEN;
+
+<span class="fc" id="L31">    @Column(name = &quot;subtotal&quot;, precision = 12, scale = 2, nullable = false)</span>
+    public BigDecimal subtotal = BigDecimal.ZERO;
+
+<span class="fc" id="L34">    @Column(name = &quot;discount_amount&quot;, precision = 12, scale = 2, nullable = false)</span>
+    public BigDecimal discountAmount = BigDecimal.ZERO;
+
+<span class="fc" id="L37">    @Column(name = &quot;total_amount&quot;, precision = 12, scale = 2, nullable = false)</span>
+    public BigDecimal totalAmount = BigDecimal.ZERO;
+
+<span class="fc" id="L40">    @Column(name = &quot;currency&quot;, length = 3, nullable = false)</span>
+    public String currency = &quot;EUR&quot;;
+
+<span class="fc" id="L43">    @Column(name = &quot;created_at&quot;, nullable = false)</span>
+<span class="fc" id="L44">    public OffsetDateTime createdAt = OffsetDateTime.now();</span>
+
+    @Column(name = &quot;closed_at&quot;)
+    public OffsetDateTime closedAt;
+
+<span class="fc" id="L49">    @OneToMany(mappedBy = &quot;bill&quot;, cascade = CascadeType.ALL, orphanRemoval = true)</span>
+    public List&lt;BillItem&gt; items = new ArrayList&lt;&gt;();
+
+<span class="fc" id="L52">    @OneToMany(mappedBy = &quot;bill&quot;, cascade = CascadeType.ALL, orphanRemoval = true)</span>
+    public List&lt;Payment&gt; payments = new ArrayList&lt;&gt;();
+
+    @Column(name = &quot;cancel_reason&quot;, length = 500)
+    public String cancelReason;
+
+    @Column(name = &quot;cancelled_at&quot;)
+    public OffsetDateTime cancelledAt;
+
+    @Column(name = &quot;note&quot;, length = 255)
+    public String note;
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

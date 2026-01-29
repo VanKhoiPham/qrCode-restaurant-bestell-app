@@ -1,0 +1,148 @@
+<!doctype html>
+<html class="dark" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+    %sveltekit.head%
+    <style>
+      body {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        min-height: max(884px, 100dvh);
+      }
+
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+      }
+
+      html {
+      color-scheme: dark;
+     }
+      /* ===== Fixed active color so it is not affected by dark mode ===== */
+      :root {
+        --nav-active-bg: #facc15; /* yellow-400 */
+      }
+
+      /* ===== Bottom nav layout ===== */
+      .bottom-nav {
+        position: fixed;
+        inset-inline: 0;
+        bottom: 0;
+        z-index: 40;
+        display: flex;
+        justify-content: space-around;
+        align-items: flex-end;
+        padding: 0.5rem 1.5rem 1.25rem;
+        max-width: 480px;
+        margin-inline: auto;
+        background: radial-gradient(circle at top, #111827 0%, #020617 60%, #000 100%);
+        border-radius: 1.5rem 1.5rem 0 0;
+      }
+
+      .nav-link {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.25rem;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        padding: 0;
+        color: #9ca3af;
+        transform-origin: center bottom;
+        transition: all 0.4s cubic-bezier(0.4, 0.0, 0.2, 1);
+      }
+
+      .dark .nav-link {
+        color: #d1d5db;
+      }
+
+      .nav-icon-wrapper {
+        position: relative;
+        width: 52px;
+        height: 52px;
+        border-radius: 999px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #020617;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.6);
+      }
+
+      /* outer layer */
+      .nav-icon-bg {
+        position: absolute;
+        inset: -6px;
+        border-radius: 999px;
+        background: var(--nav-active-bg);
+        opacity: 0;
+        transform: scale(0.8);
+        z-index: -1;
+        mix-blend-mode: normal; /* Not affected by background */
+        transition: all 0.4s cubic-bezier(0.4, 0.0, 0.2, 1);
+      }
+
+      .nav-icon {
+        font-size: 1.6rem;
+        line-height: 1;
+      }
+
+      .nav-text {
+        font-size: 0.7rem;
+        font-weight: 500;
+        transition: all 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
+      }
+
+      .nav-link:not(.active) .nav-text {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+
+      /* ===== Active effect: lift up, same color for both rings ===== */
+      .nav-link.active {
+        transform: translateY(-1.5rem) scale(1.2);
+        color: #111827;
+      }
+
+      .dark .nav-link.active {
+        color: #111827;
+        font-weight: 600;
+      }
+
+      .nav-link.active .nav-icon-wrapper {
+        background: var(--nav-active-bg); /* Inner ring */
+        box-shadow: 0 6px 14px rgba(250, 204, 21, 0.35); /* Soft shadow */
+      }
+
+      .nav-link.active .nav-icon-bg {
+        opacity: 1;
+        transform: scale(1.05);
+        background: var(--nav-active-bg); /* Outer ring */
+        box-shadow: none;
+      }
+
+      /* Make the two side buttons smaller */
+      .nav-link--side .nav-icon-wrapper {
+        width: 46px;
+        height: 46px;
+        background: #030712;
+      }
+
+      /* Hover (desktop only) */
+      @media (hover: hover) {
+        .nav-link:hover:not(.active) .nav-icon-wrapper {
+          transform: scale(1.05);
+          transition: transform 0.2s ease;
+        }
+      }
+    </style>
+  </head>
+
+  <body class="bg-background-light dark:bg-background-dark font-display" data-sveltekit-preload-data="hover">
+    <div style="display: contents">%sveltekit.body%</div>
+  </body>
+</html>

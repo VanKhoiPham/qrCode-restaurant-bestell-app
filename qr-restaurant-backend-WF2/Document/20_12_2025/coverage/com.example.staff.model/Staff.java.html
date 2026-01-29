@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Staff.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">qr-restaurant-backend</a> &gt; <a href="index.source.html" class="el_package">com.example.staff.model</a> &gt; <span class="el_source">Staff.java</span></div><h1>Staff.java</h1><pre class="source lang-java linenums">package com.example.staff.model;
+
+import com.example.common.domain.StaffRole;
+import io.quarkus.hibernate.orm.panache.PanacheEntity;
+import jakarta.persistence.*;
+import java.time.OffsetDateTime;
+
+@Entity
+@Table(name = &quot;staff&quot;)
+<span class="fc" id="L10">public class Staff extends PanacheEntity {</span>
+
+    @Column(nullable = false, unique = true, length = 50)
+    public String username;
+
+    @Column(name = &quot;password_hash&quot;, nullable = false, length = 255)
+    public String passwordHash;
+
+    @Column(name = &quot;display_name&quot;, nullable = false, length = 100)
+    public String displayName;
+
+    @Column(nullable = false, unique = true, length = 100)
+    public String email;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    public StaffRole role;
+
+<span class="fc" id="L28">    @Column(nullable = false)</span>
+    public boolean active = true;
+
+    @Column(name = &quot;created_at&quot;, nullable = false)
+    public OffsetDateTime createdAt;
+
+    @Column(name = &quot;updated_at&quot;)
+    public OffsetDateTime updatedAt;
+
+    @Column(name = &quot;last_login&quot;)
+    public OffsetDateTime lastLogin;
+
+    @PrePersist
+    public void prePersist() {
+<span class="fc" id="L42">        OffsetDateTime now = OffsetDateTime.now();</span>
+<span class="pc bpc" id="L43" title="1 of 2 branches missed.">        if (createdAt == null) {</span>
+<span class="nc" id="L44">            createdAt = now;</span>
+        }
+<span class="fc" id="L46">        updatedAt = now;</span>
+<span class="fc" id="L47">    }</span>
+
+    @PreUpdate
+    public void preUpdate() {
+<span class="nc" id="L51">        updatedAt = OffsetDateTime.now();</span>
+<span class="nc" id="L52">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

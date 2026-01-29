@@ -1,0 +1,80 @@
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::staticFieldBase has been called by com.google.inject.internal.aop.HiddenClassDefiner (file:/C:/Users/Khoip/.m2/wrapper/dists/apache-maven-3.9.11/03d7e36a140982eea48e22c1dcac01d8862b2550b2939e09a0809bbc5182a5bc/lib/guice-5.1.0-classes.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.inject.internal.aop.HiddenClassDefiner
+WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------< com.example:qr-restaurant-backend >------------------
+[INFO] Building qr-restaurant-backend 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ qr-restaurant-backend ---
+[INFO] Deleting C:\Users\Khoip\OneDrive - dau\Dokumente\AI\6Semester\qr-restaurant\qr-restaurant-backend-antigravity\target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ qr-restaurant-backend ---
+[INFO] Copying 5 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- quarkus:3.29.2:generate-code (default) @ qr-restaurant-backend ---
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ qr-restaurant-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 89 source files with javac [debug parameters release 21] to target\classes
+[INFO] 
+[INFO] --- quarkus:3.29.2:generate-code-tests (default) @ qr-restaurant-backend ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ qr-restaurant-backend ---
+[INFO] skip non existing resourceDirectory C:\Users\Khoip\OneDrive - dau\Dokumente\AI\6Semester\qr-restaurant\qr-restaurant-backend-antigravity\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ qr-restaurant-backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 8 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /C:/Users/Khoip/OneDrive - dau/Dokumente/AI/6Semester/qr-restaurant/qr-restaurant-backend-antigravity/src/test/java/com/example/order/service/OrderServiceTest.java:[117,35] cannot find symbol
+  symbol:   variable PENDING
+  location: class com.example.common.domain.OrderStatus
+[ERROR] /C:/Users/Khoip/OneDrive - dau/Dokumente/AI/6Semester/qr-restaurant/qr-restaurant-backend-antigravity/src/test/java/com/example/order/service/OrderServiceTest.java:[125,75] cannot find symbol
+  symbol:   variable PREPARING
+  location: class com.example.common.domain.OrderStatus
+[ERROR] /C:/Users/Khoip/OneDrive - dau/Dokumente/AI/6Semester/qr-restaurant/qr-restaurant-backend-antigravity/src/test/java/com/example/order/service/OrderServiceTest.java:[127,33] cannot find symbol
+  symbol:   variable PREPARING
+  location: class com.example.common.domain.OrderStatus
+[ERROR] /C:/Users/Khoip/OneDrive - dau/Dokumente/AI/6Semester/qr-restaurant/qr-restaurant-backend-antigravity/src/test/java/com/example/order/service/OrderServiceTest.java:[136,35] cannot find symbol
+  symbol:   variable PENDING
+  location: class com.example.common.domain.OrderStatus
+[ERROR] /C:/Users/Khoip/OneDrive - dau/Dokumente/AI/6Semester/qr-restaurant/qr-restaurant-backend-antigravity/src/test/java/com/example/order/service/OrderServiceTest.java:[151,35] cannot find symbol
+  symbol:   variable PREPARING
+  location: class com.example.common.domain.OrderStatus
+[INFO] 5 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  11.814 s
+[INFO] Finished at: 2025-12-20T20:53:23+01:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.14.1:testCompile (default-testCompile) on project qr-restaurant-backend: Compilation failure: Compilation failure: 
+[ERROR] /C:/Users/Khoip/OneDrive - dau/Dokumente/AI/6Semester/qr-restaurant/qr-restaurant-backend-antigravity/src/test/java/com/example/order/service/OrderServiceTest.java:[117,35] cannot find symbol
+[ERROR]   symbol:   variable PENDING
+[ERROR]   location: class com.example.common.domain.OrderStatus
+[ERROR] /C:/Users/Khoip/OneDrive - dau/Dokumente/AI/6Semester/qr-restaurant/qr-restaurant-backend-antigravity/src/test/java/com/example/order/service/OrderServiceTest.java:[125,75] cannot find symbol
+[ERROR]   symbol:   variable PREPARING
+[ERROR]   location: class com.example.common.domain.OrderStatus
+[ERROR] /C:/Users/Khoip/OneDrive - dau/Dokumente/AI/6Semester/qr-restaurant/qr-restaurant-backend-antigravity/src/test/java/com/example/order/service/OrderServiceTest.java:[127,33] cannot find symbol
+[ERROR]   symbol:   variable PREPARING
+[ERROR]   location: class com.example.common.domain.OrderStatus
+[ERROR] /C:/Users/Khoip/OneDrive - dau/Dokumente/AI/6Semester/qr-restaurant/qr-restaurant-backend-antigravity/src/test/java/com/example/order/service/OrderServiceTest.java:[136,35] cannot find symbol
+[ERROR]   symbol:   variable PENDING
+[ERROR]   location: class com.example.common.domain.OrderStatus
+[ERROR] /C:/Users/Khoip/OneDrive - dau/Dokumente/AI/6Semester/qr-restaurant/qr-restaurant-backend-antigravity/src/test/java/com/example/order/service/OrderServiceTest.java:[151,35] cannot find symbol
+[ERROR]   symbol:   variable PREPARING
+[ERROR]   location: class com.example.common.domain.OrderStatus
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

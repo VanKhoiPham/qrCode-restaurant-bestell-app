@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RevenueReportService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">qr-restaurant-backend</a> &gt; <a href="index.source.html" class="el_package">com.example.manager.service</a> &gt; <span class="el_source">RevenueReportService.java</span></div><h1>RevenueReportService.java</h1><pre class="source lang-java linenums">package com.example.manager.service;
+
+import com.example.common.domain.BillStatus;
+import com.example.manager.dto.RevenueSummaryResponse;
+import com.example.manager.dto.RevenueSummaryResponse.*;
+import com.example.manager.dto.TopSellingItemResponse;
+import com.example.payment.model.Bill;
+import com.example.payment.model.BillItem;
+import com.example.payment.model.Payment;
+import com.example.payment.repository.BillRepository;
+import com.example.payment.repository.BillItemRepository;
+import com.example.payment.repository.PaymentRepository;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+@ApplicationScoped
+<span class="fc" id="L27">public class RevenueReportService {</span>
+
+    @Inject
+    BillRepository billRepository;
+
+    @Inject
+    BillItemRepository billItemRepository;
+
+    @Inject
+    PaymentRepository paymentRepository;
+
+    public RevenueSummaryResponse getRevenueSummary(String period, LocalDate startDate, LocalDate endDate) {
+        // Calculate date range based on period
+<span class="fc" id="L40">        DateRange range = calculateDateRange(period, startDate, endDate);</span>
+
+        // Get paid bills in the period
+<span class="fc" id="L43">        List&lt;Bill&gt; bills = getPaidBillsInRange(range.start(), range.end());</span>
+
+        // Calculate total revenue
+<span class="fc" id="L46">        BigDecimal totalRevenue = bills.stream()</span>
+<span class="fc" id="L47">                .map(bill -&gt; bill.totalAmount)</span>
+<span class="fc" id="L48">                .reduce(BigDecimal.ZERO, BigDecimal::add);</span>
+
+        // Calculate average bill amount
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">        BigDecimal averageBill = bills.isEmpty() ? BigDecimal.ZERO</span>
+<span class="fc" id="L52">                : totalRevenue.divide(BigDecimal.valueOf(bills.size()), 2, RoundingMode.HALF_UP);</span>
+
+        // Get revenue by category
+<span class="fc" id="L55">        List&lt;RevenueByCategory&gt; categoryBreakdown = getRevenueByCategory(bills);</span>
+
+        // Get revenue by payment method
+<span class="fc" id="L58">        List&lt;RevenueByPaymentMethod&gt; paymentMethodBreakdown = getRevenueByPaymentMethod(range.start(), range.end());</span>
+
+        // Get daily breakdown
+<span class="fc" id="L61">        List&lt;DailyRevenue&gt; dailyBreakdown = getDailyBreakdown(range.start(), range.end());</span>
+
+<span class="fc" id="L63">        return new RevenueSummaryResponse(</span>
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">                period != null ? period : &quot;custom&quot;,</span>
+<span class="fc" id="L65">                range.start().toLocalDate(),</span>
+<span class="fc" id="L66">                range.end().toLocalDate(),</span>
+                totalRevenue,
+<span class="fc" id="L68">                bills.size(),</span>
+                averageBill,
+                categoryBreakdown,
+                paymentMethodBreakdown,
+                dailyBreakdown);
+    }
+
+    public List&lt;TopSellingItemResponse&gt; getTopSellingItems(String period, LocalDate startDate, LocalDate endDate,
+            Integer limit) {
+<span class="nc" id="L77">        DateRange range = calculateDateRange(period, startDate, endDate);</span>
+<span class="nc bnc" id="L78" title="All 2 branches missed.">        int maxResults = limit != null ? limit : 10;</span>
+
+        // Get all bill items in the period from paid bills
+<span class="nc" id="L81">        List&lt;Bill&gt; paidBills = getPaidBillsInRange(range.start(), range.end());</span>
+<span class="nc" id="L82">        List&lt;Long&gt; billIds = paidBills.stream().map(b -&gt; b.id).collect(Collectors.toList());</span>
+
+<span class="nc bnc" id="L84" title="All 2 branches missed.">        if (billIds.isEmpty()) {</span>
+<span class="nc" id="L85">            return new ArrayList&lt;&gt;();</span>
+        }
+
+        // Aggregate by menu item
+<span class="nc" id="L89">        Map&lt;Long, TopSellingItemData&gt; itemMap = new HashMap&lt;&gt;();</span>
+
+<span class="nc bnc" id="L91" title="All 2 branches missed.">        for (Bill bill : paidBills) {</span>
+            // Use eager loaded items or fetch if necessary (Bill is EAGER loaded)
+<span class="nc" id="L93">            List&lt;BillItem&gt; items = bill.items;</span>
+<span class="nc bnc" id="L94" title="All 2 branches missed.">            for (BillItem item : items) {</span>
+<span class="nc bnc" id="L95" title="All 2 branches missed.">                if (item.menuItem == null)</span>
+<span class="nc" id="L96">                    continue;</span>
+
+<span class="nc" id="L98">                Long menuItemId = item.menuItem.id;</span>
+<span class="nc" id="L99">                BigDecimal netPrice = getNetItemPrice(item, bill);</span>
+
+<span class="nc" id="L101">                itemMap.computeIfAbsent(menuItemId, id -&gt; new TopSellingItemData(</span>
+                        id,
+                        item.menuItem.name,
+<span class="nc" id="L104">                        item.menuItem.category)).add(item.quantity, netPrice);</span>
+<span class="nc" id="L105">            }</span>
+<span class="nc" id="L106">        }</span>
+
+        // Convert to response and sort by quantity
+<span class="nc" id="L109">        return itemMap.values().stream()</span>
+<span class="nc" id="L110">                .sorted((a, b) -&gt; Integer.compare(b.totalQuantity, a.totalQuantity))</span>
+<span class="nc" id="L111">                .limit(maxResults)</span>
+<span class="nc" id="L112">                .map(data -&gt; new TopSellingItemResponse(</span>
+                        data.menuItemId,
+                        data.itemName,
+                        data.category,
+                        data.totalQuantity,
+                        data.totalRevenue,
+                        data.orderCount))
+<span class="nc" id="L119">                .collect(Collectors.toList());</span>
+    }
+
+    private List&lt;Bill&gt; getPaidBillsInRange(OffsetDateTime start, OffsetDateTime end) {
+<span class="fc" id="L123">        return Bill.find(</span>
+                &quot;status = ?1 and closedAt &gt;= ?2 and closedAt &lt; ?3&quot;,
+                BillStatus.PAID,
+                start,
+<span class="fc" id="L127">                end).list();</span>
+    }
+
+    private List&lt;RevenueByCategory&gt; getRevenueByCategory(List&lt;Bill&gt; bills) {
+<span class="fc" id="L131">        Map&lt;String, CategoryData&gt; categoryMap = new HashMap&lt;&gt;();</span>
+
+<span class="fc bfc" id="L133" title="All 2 branches covered.">        for (Bill bill : bills) {</span>
+            // Optimize: Use direct list if available, or query if necessary using
+            // bill.items
+            // Assuming EAGER fetch
+<span class="fc bfc" id="L137" title="All 2 branches covered.">            for (BillItem item : bill.items) {</span>
+<span class="pc bpc" id="L138" title="1 of 2 branches missed.">                if (item.menuItem == null)</span>
+<span class="nc" id="L139">                    continue;</span>
+
+<span class="pc bpc" id="L141" title="1 of 2 branches missed.">                String category = item.menuItem.category != null ? item.menuItem.category : &quot;Uncategorized&quot;;</span>
+<span class="fc" id="L142">                BigDecimal netPrice = getNetItemPrice(item, bill);</span>
+
+<span class="fc" id="L144">                categoryMap.computeIfAbsent(category, k -&gt; new CategoryData())</span>
+<span class="fc" id="L145">                        .add(netPrice, item.quantity);</span>
+<span class="fc" id="L146">            }</span>
+<span class="fc" id="L147">        }</span>
+
+<span class="fc" id="L149">        return categoryMap.entrySet().stream()</span>
+<span class="fc" id="L150">                .sorted((a, b) -&gt; b.getValue().revenue.compareTo(a.getValue().revenue))</span>
+<span class="fc" id="L151">                .map(entry -&gt; new RevenueByCategory(</span>
+<span class="fc" id="L152">                        entry.getKey(),</span>
+<span class="fc" id="L153">                        entry.getValue().revenue,</span>
+<span class="fc" id="L154">                        entry.getValue().itemCount))</span>
+<span class="fc" id="L155">                .collect(Collectors.toList());</span>
+    }
+
+    private List&lt;RevenueByPaymentMethod&gt; getRevenueByPaymentMethod(OffsetDateTime start, OffsetDateTime end) {
+<span class="fc" id="L159">        List&lt;Payment&gt; payments = Payment.find(</span>
+                &quot;paidAt &gt;= ?1 and paidAt &lt; ?2&quot;,
+                start,
+<span class="fc" id="L162">                end).list();</span>
+
+<span class="fc" id="L164">        Map&lt;String, PaymentMethodData&gt; methodMap = new HashMap&lt;&gt;();</span>
+
+<span class="fc bfc" id="L166" title="All 2 branches covered.">        for (Payment payment : payments) {</span>
+<span class="pc bpc" id="L167" title="1 of 2 branches missed.">            String method = payment.method != null ? payment.method.name() : &quot;UNKNOWN&quot;;</span>
+<span class="fc" id="L168">            methodMap.computeIfAbsent(method, k -&gt; new PaymentMethodData())</span>
+<span class="fc" id="L169">                    .add(payment.amount);</span>
+<span class="fc" id="L170">        }</span>
+
+<span class="fc" id="L172">        return methodMap.entrySet().stream()</span>
+<span class="fc" id="L173">                .sorted((a, b) -&gt; b.getValue().amount.compareTo(a.getValue().amount))</span>
+<span class="fc" id="L174">                .map(entry -&gt; new RevenueByPaymentMethod(</span>
+<span class="fc" id="L175">                        entry.getKey(),</span>
+<span class="fc" id="L176">                        entry.getValue().amount,</span>
+<span class="fc" id="L177">                        entry.getValue().count))</span>
+<span class="fc" id="L178">                .collect(Collectors.toList());</span>
+    }
+
+    private List&lt;DailyRevenue&gt; getDailyBreakdown(OffsetDateTime start, OffsetDateTime end) {
+<span class="fc" id="L182">        Map&lt;LocalDate, DailyData&gt; dailyMap = new HashMap&lt;&gt;();</span>
+
+<span class="fc" id="L184">        List&lt;Bill&gt; bills = getPaidBillsInRange(start, end);</span>
+<span class="fc bfc" id="L185" title="All 2 branches covered.">        for (Bill bill : bills) {</span>
+<span class="fc" id="L186">            LocalDate date = bill.closedAt.toLocalDate();</span>
+<span class="fc" id="L187">            dailyMap.computeIfAbsent(date, k -&gt; new DailyData())</span>
+<span class="fc" id="L188">                    .add(bill.totalAmount);</span>
+<span class="fc" id="L189">        }</span>
+
+<span class="fc" id="L191">        return dailyMap.entrySet().stream()</span>
+<span class="pc" id="L192">                .sorted((a, b) -&gt; a.getKey().compareTo(b.getKey()))</span>
+<span class="fc" id="L193">                .map(entry -&gt; new DailyRevenue(</span>
+<span class="fc" id="L194">                        entry.getKey(),</span>
+<span class="fc" id="L195">                        entry.getValue().revenue,</span>
+<span class="fc" id="L196">                        entry.getValue().billCount))</span>
+<span class="fc" id="L197">                .collect(Collectors.toList());</span>
+    }
+
+    private DateRange calculateDateRange(String period, LocalDate startDate, LocalDate endDate) {
+<span class="fc" id="L201">        OffsetDateTime now = OffsetDateTime.now();</span>
+        OffsetDateTime start, end;
+
+<span class="pc bpc" id="L204" title="5 of 6 branches missed.">        if (&quot;custom&quot;.equalsIgnoreCase(period) &amp;&amp; startDate != null &amp;&amp; endDate != null) {</span>
+<span class="nc" id="L205">            start = startDate.atStartOfDay().atOffset(now.getOffset());</span>
+<span class="nc" id="L206">            end = endDate.plusDays(1).atStartOfDay().atOffset(now.getOffset());</span>
+        } else {
+<span class="fc" id="L208">            LocalDate today = LocalDate.now();</span>
+<span class="pc bpc" id="L209" title="5 of 7 branches missed.">            switch (period != null ? period.toLowerCase() : &quot;today&quot;) {</span>
+                case &quot;week&quot;:
+<span class="nc" id="L211">                    start = today.minusDays(7).atStartOfDay().atOffset(now.getOffset());</span>
+<span class="nc" id="L212">                    break;</span>
+                case &quot;month&quot;:
+<span class="nc" id="L214">                    start = today.minusMonths(1).atStartOfDay().atOffset(now.getOffset());</span>
+<span class="nc" id="L215">                    break;</span>
+                case &quot;quarter&quot;:
+<span class="nc" id="L217">                    start = today.minusMonths(3).atStartOfDay().atOffset(now.getOffset());</span>
+<span class="nc" id="L218">                    break;</span>
+                case &quot;year&quot;:
+<span class="nc" id="L220">                    start = today.minusYears(1).atStartOfDay().atOffset(now.getOffset());</span>
+<span class="nc" id="L221">                    break;</span>
+                default: // today
+<span class="fc" id="L223">                    start = today.atStartOfDay().atOffset(now.getOffset());</span>
+            }
+<span class="fc" id="L225">            end = today.plusDays(1).atStartOfDay().atOffset(now.getOffset());</span>
+        }
+
+<span class="fc" id="L228">        return new DateRange(start, end);</span>
+    }
+
+    // Helper classes for aggregation
+<span class="fc" id="L232">    private static class CategoryData {</span>
+<span class="fc" id="L233">        BigDecimal revenue = BigDecimal.ZERO;</span>
+<span class="fc" id="L234">        int itemCount = 0;</span>
+
+        void add(BigDecimal amount, int quantity) {
+<span class="fc" id="L237">            revenue = revenue.add(amount);</span>
+<span class="fc" id="L238">            itemCount += quantity;</span>
+<span class="fc" id="L239">        }</span>
+    }
+
+<span class="fc" id="L242">    private static class PaymentMethodData {</span>
+<span class="fc" id="L243">        BigDecimal amount = BigDecimal.ZERO;</span>
+<span class="fc" id="L244">        int count = 0;</span>
+
+        void add(BigDecimal amt) {
+<span class="fc" id="L247">            amount = amount.add(amt);</span>
+<span class="fc" id="L248">            count++;</span>
+<span class="fc" id="L249">        }</span>
+    }
+
+<span class="fc" id="L252">    private static class DailyData {</span>
+<span class="fc" id="L253">        BigDecimal revenue = BigDecimal.ZERO;</span>
+<span class="fc" id="L254">        int billCount = 0;</span>
+
+        void add(BigDecimal amount) {
+<span class="fc" id="L257">            revenue = revenue.add(amount);</span>
+<span class="fc" id="L258">            billCount++;</span>
+<span class="fc" id="L259">        }</span>
+    }
+
+    private static class TopSellingItemData {
+        final Long menuItemId;
+        final String itemName;
+        final String category;
+<span class="nc" id="L266">        int totalQuantity = 0;</span>
+<span class="nc" id="L267">        BigDecimal totalRevenue = BigDecimal.ZERO;</span>
+<span class="nc" id="L268">        int orderCount = 0;</span>
+
+<span class="nc" id="L270">        TopSellingItemData(Long menuItemId, String itemName, String category) {</span>
+<span class="nc" id="L271">            this.menuItemId = menuItemId;</span>
+<span class="nc" id="L272">            this.itemName = itemName;</span>
+<span class="nc" id="L273">            this.category = category;</span>
+<span class="nc" id="L274">        }</span>
+
+        void add(int quantity, BigDecimal revenue) {
+<span class="nc" id="L277">            totalQuantity += quantity;</span>
+<span class="nc" id="L278">            totalRevenue = totalRevenue.add(revenue);</span>
+<span class="nc" id="L279">            orderCount++;</span>
+<span class="nc" id="L280">        }</span>
+    }
+
+<span class="fc" id="L283">    private record DateRange(OffsetDateTime start, OffsetDateTime end) {</span>
+    }
+
+    /**
+     * Calculates the net revenue contribution of an item, taking into account the
+     * Bill's total discount.
+     * Formula: ItemPrice * (BillTotal / BillSubtotal)
+     */
+    private BigDecimal getNetItemPrice(BillItem item, Bill bill) {
+<span class="pc bpc" id="L292" title="2 of 4 branches missed.">        if (bill.subtotal == null || bill.subtotal.compareTo(BigDecimal.ZERO) == 0) {</span>
+<span class="nc" id="L293">            return BigDecimal.ZERO;</span>
+        }
+<span class="pc bpc" id="L295" title="1 of 2 branches missed.">        if (bill.totalAmount == null) {</span>
+<span class="nc" id="L296">            return item.totalPrice; // Fallback</span>
+        }
+
+        // Return item.totalPrice * (bill.totalAmount / bill.subtotal)
+<span class="fc" id="L300">        return item.totalPrice.multiply(bill.totalAmount)</span>
+<span class="fc" id="L301">                .divide(bill.subtotal, 2, RoundingMode.HALF_UP);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrderStatus.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">qr-restaurant-backend</a> &gt; <a href="index.source.html" class="el_package">com.example.common.domain</a> &gt; <span class="el_source">OrderStatus.java</span></div><h1>OrderStatus.java</h1><pre class="source lang-java linenums">package com.example.common.domain;
+
+<span class="fc" id="L3">public enum OrderStatus {</span>
+<span class="fc" id="L4">    NEW, IN_PROGRESS, READY, DONE, PAID, CANCELED;</span>
+
+    public boolean canTransitTo(OrderStatus to) {
+<span class="pc bpc" id="L7" title="3 of 5 branches missed.">        return switch (this) {</span>
+<span class="pc bpc" id="L8" title="1 of 4 branches missed.">            case NEW -&gt; (to == IN_PROGRESS || to == CANCELED);</span>
+<span class="nc bnc" id="L9" title="All 4 branches missed.">            case IN_PROGRESS -&gt; (to == READY || to == CANCELED);</span>
+<span class="pc bpc" id="L10" title="3 of 4 branches missed.">            case READY -&gt; (to == DONE || to == CANCELED);</span>
+<span class="nc bnc" id="L11" title="All 2 branches missed.">            case DONE -&gt; (to == PAID);</span>
+<span class="nc" id="L12">            default -&gt; false; // PAID, CANCELED =&gt; không cho đổi tiếp</span>
+        };
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

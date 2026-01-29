@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ReportResource.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">qr-restaurant-backend</a> &gt; <a href="index.source.html" class="el_package">com.example.manager.rest</a> &gt; <span class="el_source">ReportResource.java</span></div><h1>ReportResource.java</h1><pre class="source lang-java linenums">package com.example.manager.rest;
+
+import com.example.manager.dto.RevenueSummaryResponse;
+import com.example.manager.dto.TopSellingItemResponse;
+import com.example.manager.service.RevenueReportService;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
+
+import java.time.LocalDate;
+import java.util.List;
+
+@Path(&quot;/api/manager/reports&quot;)
+@Produces(MediaType.APPLICATION_JSON)
+<span class="nc" id="L15">public class ReportResource {</span>
+
+    @Inject
+    RevenueReportService revenueReportService;
+
+    @GET
+    @Path(&quot;/revenue&quot;)
+    public RevenueSummaryResponse getRevenueSummary(
+            @QueryParam(&quot;period&quot;) @DefaultValue(&quot;today&quot;) String period,
+            @QueryParam(&quot;startDate&quot;) LocalDate startDate,
+            @QueryParam(&quot;endDate&quot;) LocalDate endDate) {
+<span class="nc" id="L26">        return revenueReportService.getRevenueSummary(period, startDate, endDate);</span>
+    }
+
+    @GET
+    @Path(&quot;/top-items&quot;)
+    public List&lt;TopSellingItemResponse&gt; getTopSellingItems(
+            @QueryParam(&quot;period&quot;) @DefaultValue(&quot;today&quot;) String period,
+            @QueryParam(&quot;startDate&quot;) LocalDate startDate,
+            @QueryParam(&quot;endDate&quot;) LocalDate endDate,
+            @QueryParam(&quot;limit&quot;) @DefaultValue(&quot;10&quot;) Integer limit) {
+<span class="nc" id="L36">        return revenueReportService.getTopSellingItems(period, startDate, endDate, limit);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

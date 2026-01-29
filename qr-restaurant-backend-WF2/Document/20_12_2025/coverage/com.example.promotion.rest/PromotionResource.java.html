@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PromotionResource.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">qr-restaurant-backend</a> &gt; <a href="index.source.html" class="el_package">com.example.promotion.rest</a> &gt; <span class="el_source">PromotionResource.java</span></div><h1>PromotionResource.java</h1><pre class="source lang-java linenums">package com.example.promotion.rest;
+
+import com.example.payment.model.Bill;
+import com.example.promotion.model.Promotion;
+import com.example.promotion.service.PromotionService;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import java.util.List;
+
+@Path(&quot;/api/promotions&quot;)
+@Consumes(MediaType.APPLICATION_JSON)
+@Produces(MediaType.APPLICATION_JSON)
+<span class="nc" id="L16">public class PromotionResource {</span>
+
+    @Inject
+    PromotionService promotionService;
+
+    @GET
+    public List&lt;Promotion&gt; getAll() {
+<span class="nc" id="L23">        return promotionService.listAll();</span>
+    }
+
+    @GET
+    @Path(&quot;/active&quot;)
+    public List&lt;Promotion&gt; getActive() {
+<span class="nc" id="L29">        return promotionService.listActive();</span>
+    }
+
+    @GET
+    @Path(&quot;/{id}&quot;)
+    public Promotion get(@PathParam(&quot;id&quot;) Long id) {
+<span class="nc" id="L35">        Promotion p = promotionService.findById(id);</span>
+<span class="nc bnc" id="L36" title="All 2 branches missed.">        if (p == null)</span>
+<span class="nc" id="L37">            throw new NotFoundException(&quot;Promotion not found&quot;);</span>
+<span class="nc" id="L38">        return p;</span>
+    }
+
+    @POST
+    public Response create(Promotion promotion) {
+<span class="nc" id="L43">        promotionService.create(promotion);</span>
+<span class="nc" id="L44">        return Response.status(Response.Status.CREATED).entity(promotion).build();</span>
+    }
+
+    @PUT
+    @Path(&quot;/{id}&quot;)
+    public Response update(@PathParam(&quot;id&quot;) Long id, Promotion promotion) {
+<span class="nc" id="L50">        Promotion updated = promotionService.update(id, promotion);</span>
+<span class="nc bnc" id="L51" title="All 2 branches missed.">        if (updated == null)</span>
+<span class="nc" id="L52">            return Response.status(Response.Status.NOT_FOUND).build();</span>
+<span class="nc" id="L53">        return Response.ok(updated).build();</span>
+    }
+
+    @DELETE
+    @Path(&quot;/{id}&quot;)
+    public Response delete(@PathParam(&quot;id&quot;) Long id) {
+<span class="nc" id="L59">        promotionService.delete(id);</span>
+<span class="nc" id="L60">        return Response.noContent().build();</span>
+    }
+
+    @PATCH
+    @Path(&quot;/{id}/status&quot;)
+    public Response toggleStatus(@PathParam(&quot;id&quot;) Long id, boolean isActive) {
+<span class="nc" id="L66">        boolean success = promotionService.toggleStatus(id, isActive);</span>
+<span class="nc bnc" id="L67" title="All 2 branches missed.">        if (!success)</span>
+<span class="nc" id="L68">            return Response.status(Response.Status.NOT_FOUND).build();</span>
+<span class="nc" id="L69">        return Response.ok().build();</span>
+    }
+
+    @POST
+    @Path(&quot;/{id}/targets&quot;)
+    public Response addTargets(@PathParam(&quot;id&quot;) Long id, List&lt;String&gt; targetIds) {
+        try {
+<span class="nc" id="L76">            promotionService.addTargets(id, targetIds);</span>
+<span class="nc" id="L77">            return Response.ok().build();</span>
+<span class="nc" id="L78">        } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L79">            return Response.status(Response.Status.NOT_FOUND).build();</span>
+        }
+    }
+
+    @DELETE
+    @Path(&quot;/{id}/targets&quot;)
+    public Response removeTargets(@PathParam(&quot;id&quot;) Long id, List&lt;String&gt; targetIds) {
+        try {
+<span class="nc" id="L87">            promotionService.removeTargets(id, targetIds);</span>
+<span class="nc" id="L88">            return Response.ok().build();</span>
+<span class="nc" id="L89">        } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L90">            return Response.status(Response.Status.NOT_FOUND).build();</span>
+        }
+    }
+
+    @POST
+    @Path(&quot;/apply&quot;)
+    public Response applyPromotion(Bill bill) { // Accepts a Bill object (or partial bill)
+<span class="nc bnc" id="L97" title="All 2 branches missed.">        if (bill == null)</span>
+<span class="nc" id="L98">            return Response.status(Response.Status.BAD_REQUEST).build();</span>
+
+<span class="nc" id="L100">        PromotionService.CalculationResult result = promotionService.calculateDiscount(bill);</span>
+
+        // Return result which contains totalDiscount and list of applied promotions
+<span class="nc" id="L103">        return Response.ok(result).build();</span>
+    }
+
+    @POST
+    @Path(&quot;/apply-to-bill/{billId}&quot;)
+    public Response applyToBill(@PathParam(&quot;billId&quot;) Long billId) {
+        try {
+<span class="nc" id="L110">            Bill updatedBill = promotionService.applyPromotionToBill(billId);</span>
+<span class="nc" id="L111">            return Response.ok(updatedBill).build();</span>
+<span class="nc" id="L112">        } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L113">            return Response.status(Response.Status.NOT_FOUND).build();</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

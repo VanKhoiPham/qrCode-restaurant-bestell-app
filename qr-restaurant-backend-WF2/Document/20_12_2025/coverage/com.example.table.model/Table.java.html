@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Table.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">qr-restaurant-backend</a> &gt; <a href="index.source.html" class="el_package">com.example.table.model</a> &gt; <span class="el_source">Table.java</span></div><h1>Table.java</h1><pre class="source lang-java linenums">package com.example.table.model;
+
+import io.quarkus.hibernate.orm.panache.PanacheEntity;
+import jakarta.persistence.*;
+
+@Entity
+@jakarta.persistence.Table(name = &quot;tables&quot;)
+<span class="fc" id="L8">public class Table extends PanacheEntity {</span>
+
+    @Column(unique = true, nullable = false)
+    public String code; // dùng trong QR, ví dụ &quot;T1&quot;, &quot;T2-ABC&quot;
+
+    @Column(nullable = false)
+    public String name; // ví dụ &quot;Bàn 1&quot;
+
+    @Column
+    public Integer capacity; // số chỗ ngồi
+
+    @Column
+    public String location; // vị trí bàn
+
+<span class="fc" id="L22">    @Column(nullable = false)</span>
+<span class="fc" id="L23">    public Boolean active = true; // bàn có đang hoạt động không</span>
+
+<span class="fc" id="L25">    @Column(nullable = false)</span>
+    public String status = &quot;ACTIVE&quot;; // ACTIVE, INACTIVE
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StaffResource.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">qr-restaurant-backend</a> &gt; <a href="index.source.html" class="el_package">com.example.staff.rest</a> &gt; <span class="el_source">StaffResource.java</span></div><h1>StaffResource.java</h1><pre class="source lang-java linenums">package com.example.staff.rest;
+
+import com.example.common.domain.StaffRole;
+import com.example.staff.model.Staff;
+import com.example.staff.service.StaffService;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+
+import java.util.List;
+
+@Path(&quot;/api/manager/staff&quot;)
+@Consumes(MediaType.APPLICATION_JSON)
+@Produces(MediaType.APPLICATION_JSON)
+<span class="nc" id="L18">public class StaffResource {</span>
+
+    @Inject
+    StaffService staffService;
+
+    @GET
+    public List&lt;StaffResponse&gt; getAllStaff(
+            @QueryParam(&quot;role&quot;) StaffRole role,
+            @QueryParam(&quot;active&quot;) Boolean active,
+            @QueryParam(&quot;search&quot;) String search) {
+<span class="nc" id="L28">        return staffService.listAll(role, active)</span>
+<span class="nc" id="L29">                .stream()</span>
+<span class="nc" id="L30">                .map(StaffResponse::from)</span>
+<span class="nc" id="L31">                .toList();</span>
+    }
+
+    @GET
+    @Path(&quot;/{id}&quot;)
+    public StaffResponse getStaff(@PathParam(&quot;id&quot;) Long id) {
+<span class="nc" id="L37">        Staff staff = staffService.findById(id);</span>
+<span class="nc" id="L38">        return StaffResponse.from(staff);</span>
+    }
+
+    @POST
+    @Transactional
+    public Response createStaff(@Valid CreateStaffRequest request) {
+<span class="nc" id="L44">        Staff created = staffService.create(request);</span>
+<span class="nc" id="L45">        return Response.status(Response.Status.CREATED)</span>
+<span class="nc" id="L46">                .entity(StaffResponse.from(created))</span>
+<span class="nc" id="L47">                .build();</span>
+    }
+
+    @PUT
+    @Path(&quot;/{id}&quot;)
+    @Transactional
+    public StaffResponse updateStaff(
+            @PathParam(&quot;id&quot;) Long id,
+            @Valid UpdateStaffRequest request) {
+<span class="nc" id="L56">        Staff updated = staffService.update(id, request);</span>
+<span class="nc" id="L57">        return StaffResponse.from(updated);</span>
+    }
+
+    @PATCH
+    @Path(&quot;/{id}/status&quot;)
+    @Transactional
+    public StaffResponse toggleStatus(
+            @PathParam(&quot;id&quot;) Long id,
+            @Valid UpdateStaffStatusRequest request) {
+<span class="nc" id="L66">        Staff updated = staffService.toggleStatus(id, request.active);</span>
+<span class="nc" id="L67">        return StaffResponse.from(updated);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

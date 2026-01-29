@@ -1,0 +1,354 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DataSeeder.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">qr-restaurant-backend</a> &gt; <a href="index.source.html" class="el_package">com.example</a> &gt; <span class="el_source">DataSeeder.java</span></div><h1>DataSeeder.java</h1><pre class="source lang-java linenums">package com.example;
+
+import com.example.common.domain.BillStatus;
+import com.example.common.domain.PaymentMethod;
+import com.example.common.domain.PaymentStatus;
+import com.example.common.domain.StaffRole;
+import com.example.menu.model.MenuItem;
+import com.example.payment.model.Bill;
+import com.example.payment.model.BillItem;
+import com.example.payment.model.Payment;
+import com.example.staff.model.Staff;
+import com.example.table.model.Table;
+import io.quarkus.elytron.security.common.BcryptUtil;
+import io.quarkus.runtime.StartupEvent;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Observes;
+import jakarta.transaction.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Random;
+
+@ApplicationScoped
+<span class="fc" id="L26">public class DataSeeder {</span>
+
+    @Transactional
+    void onStart(@Observes StartupEvent ev) {
+        // Seed Tables with varied capacities and locations
+<span class="pc bpc" id="L31" title="1 of 2 branches missed.">        if (Table.count() == 0) {</span>
+<span class="fc" id="L32">            Table t1 = new Table();</span>
+<span class="fc" id="L33">            t1.code = &quot;T1&quot;;</span>
+<span class="fc" id="L34">            t1.name = &quot;Bàn 1&quot;;</span>
+<span class="fc" id="L35">            t1.capacity = 2;</span>
+<span class="fc" id="L36">            t1.location = &quot;Window Side&quot;;</span>
+<span class="fc" id="L37">            t1.active = true;</span>
+<span class="fc" id="L38">            t1.persist();</span>
+
+<span class="fc" id="L40">            Table t2 = new Table();</span>
+<span class="fc" id="L41">            t2.code = &quot;T2&quot;;</span>
+<span class="fc" id="L42">            t2.name = &quot;Bàn 2&quot;;</span>
+<span class="fc" id="L43">            t2.capacity = 4;</span>
+<span class="fc" id="L44">            t2.location = &quot;Main Hall&quot;;</span>
+<span class="fc" id="L45">            t2.active = true;</span>
+<span class="fc" id="L46">            t2.persist();</span>
+
+<span class="fc" id="L48">            Table t3 = new Table();</span>
+<span class="fc" id="L49">            t3.code = &quot;T3&quot;;</span>
+<span class="fc" id="L50">            t3.name = &quot;Bàn 3&quot;;</span>
+<span class="fc" id="L51">            t3.capacity = 6;</span>
+<span class="fc" id="L52">            t3.location = &quot;Main Hall&quot;;</span>
+<span class="fc" id="L53">            t3.active = true;</span>
+<span class="fc" id="L54">            t3.persist();</span>
+
+<span class="fc" id="L56">            Table t4 = new Table();</span>
+<span class="fc" id="L57">            t4.code = &quot;T4&quot;;</span>
+<span class="fc" id="L58">            t4.name = &quot;Bàn 4&quot;;</span>
+<span class="fc" id="L59">            t4.capacity = 8;</span>
+<span class="fc" id="L60">            t4.location = &quot;VIP Room&quot;;</span>
+<span class="fc" id="L61">            t4.active = true;</span>
+<span class="fc" id="L62">            t4.persist();</span>
+
+<span class="fc" id="L64">            Table t5 = new Table();</span>
+<span class="fc" id="L65">            t5.code = &quot;T5&quot;;</span>
+<span class="fc" id="L66">            t5.name = &quot;Bàn 5&quot;;</span>
+<span class="fc" id="L67">            t5.capacity = 4;</span>
+<span class="fc" id="L68">            t5.location = &quot;Terrace&quot;;</span>
+<span class="fc" id="L69">            t5.active = true;</span>
+<span class="fc" id="L70">            t5.persist();</span>
+
+            // Inactive table for testing
+<span class="fc" id="L73">            Table t6 = new Table();</span>
+<span class="fc" id="L74">            t6.code = &quot;T6&quot;;</span>
+<span class="fc" id="L75">            t6.name = &quot;Bàn 6 (Đang sửa)&quot;;</span>
+<span class="fc" id="L76">            t6.capacity = 4;</span>
+<span class="fc" id="L77">            t6.location = &quot;Main Hall&quot;;</span>
+<span class="fc" id="L78">            t6.active = false;</span>
+<span class="fc" id="L79">            t6.status = &quot;INACTIVE&quot;;</span>
+<span class="fc" id="L80">            t6.persist();</span>
+        }
+
+        // Seed Menu Items with categories
+<span class="pc bpc" id="L84" title="1 of 2 branches missed.">        if (MenuItem.count() == 0) {</span>
+            // Drinks
+<span class="fc" id="L86">            MenuItem m1 = new MenuItem();</span>
+<span class="fc" id="L87">            m1.name = &quot;Trà đào cam sả&quot;;</span>
+<span class="fc" id="L88">            m1.category = &quot;Drinks&quot;;</span>
+<span class="fc" id="L89">            m1.price = new BigDecimal(&quot;45000&quot;);</span>
+<span class="fc" id="L90">            m1.description = &quot;Refreshing peach tea with lemongrass&quot;;</span>
+<span class="fc" id="L91">            m1.active = true;</span>
+<span class="fc" id="L92">            m1.persist();</span>
+
+<span class="fc" id="L94">            MenuItem m2 = new MenuItem();</span>
+<span class="fc" id="L95">            m2.name = &quot;Cà phê sữa đá&quot;;</span>
+<span class="fc" id="L96">            m2.category = &quot;Drinks&quot;;</span>
+<span class="fc" id="L97">            m2.price = new BigDecimal(&quot;30000&quot;);</span>
+<span class="fc" id="L98">            m2.description = &quot;Vietnamese iced coffee with condensed milk&quot;;</span>
+<span class="fc" id="L99">            m2.active = true;</span>
+<span class="fc" id="L100">            m2.persist();</span>
+
+<span class="fc" id="L102">            MenuItem m3 = new MenuItem();</span>
+<span class="fc" id="L103">            m3.name = &quot;Matcha Latte&quot;;</span>
+<span class="fc" id="L104">            m3.category = &quot;Drinks&quot;;</span>
+<span class="fc" id="L105">            m3.price = new BigDecimal(&quot;50000&quot;);</span>
+<span class="fc" id="L106">            m3.description = &quot;Creamy matcha green tea latte&quot;;</span>
+<span class="fc" id="L107">            m3.active = true;</span>
+<span class="fc" id="L108">            m3.persist();</span>
+
+<span class="fc" id="L110">            MenuItem m4 = new MenuItem();</span>
+<span class="fc" id="L111">            m4.name = &quot;Trà sữa trân châu đường đen&quot;;</span>
+<span class="fc" id="L112">            m4.category = &quot;Drinks&quot;;</span>
+<span class="fc" id="L113">            m4.price = new BigDecimal(&quot;55000&quot;);</span>
+<span class="fc" id="L114">            m4.description = &quot;Brown sugar pearl milk tea&quot;;</span>
+<span class="fc" id="L115">            m4.active = true;</span>
+<span class="fc" id="L116">            m4.persist();</span>
+
+            // Main Dishes
+<span class="fc" id="L119">            MenuItem m5 = new MenuItem();</span>
+<span class="fc" id="L120">            m5.name = &quot;Phở bò&quot;;</span>
+<span class="fc" id="L121">            m5.category = &quot;Main&quot;;</span>
+<span class="fc" id="L122">            m5.price = new BigDecimal(&quot;75000&quot;);</span>
+<span class="fc" id="L123">            m5.description = &quot;Traditional Vietnamese beef noodle soup&quot;;</span>
+<span class="fc" id="L124">            m5.active = true;</span>
+<span class="fc" id="L125">            m5.persist();</span>
+
+<span class="fc" id="L127">            MenuItem m6 = new MenuItem();</span>
+<span class="fc" id="L128">            m6.name = &quot;Bún chả Hà Nội&quot;;</span>
+<span class="fc" id="L129">            m6.category = &quot;Main&quot;;</span>
+<span class="fc" id="L130">            m6.price = new BigDecimal(&quot;70000&quot;);</span>
+<span class="fc" id="L131">            m6.description = &quot;Hanoi grilled pork with vermicelli&quot;;</span>
+<span class="fc" id="L132">            m6.active = true;</span>
+<span class="fc" id="L133">            m6.persist();</span>
+
+<span class="fc" id="L135">            MenuItem m7 = new MenuItem();</span>
+<span class="fc" id="L136">            m7.name = &quot;Cơm tấm sườn nướng&quot;;</span>
+<span class="fc" id="L137">            m7.category = &quot;Main&quot;;</span>
+<span class="fc" id="L138">            m7.price = new BigDecimal(&quot;65000&quot;);</span>
+<span class="fc" id="L139">            m7.description = &quot;Broken rice with grilled pork chop&quot;;</span>
+<span class="fc" id="L140">            m7.active = true;</span>
+<span class="fc" id="L141">            m7.persist();</span>
+
+            // Desserts
+<span class="fc" id="L144">            MenuItem m8 = new MenuItem();</span>
+<span class="fc" id="L145">            m8.name = &quot;Chè ba màu&quot;;</span>
+<span class="fc" id="L146">            m8.category = &quot;Dessert&quot;;</span>
+<span class="fc" id="L147">            m8.price = new BigDecimal(&quot;35000&quot;);</span>
+<span class="fc" id="L148">            m8.description = &quot;Three-color Vietnamese dessert&quot;;</span>
+<span class="fc" id="L149">            m8.active = true;</span>
+<span class="fc" id="L150">            m8.persist();</span>
+
+<span class="fc" id="L152">            MenuItem m9 = new MenuItem();</span>
+<span class="fc" id="L153">            m9.name = &quot;Bánh flan&quot;;</span>
+<span class="fc" id="L154">            m9.category = &quot;Dessert&quot;;</span>
+<span class="fc" id="L155">            m9.price = new BigDecimal(&quot;30000&quot;);</span>
+<span class="fc" id="L156">            m9.description = &quot;Vietnamese caramel flan&quot;;</span>
+<span class="fc" id="L157">            m9.active = true;</span>
+<span class="fc" id="L158">            m9.persist();</span>
+
+            // Inactive item for testing
+<span class="fc" id="L161">            MenuItem m10 = new MenuItem();</span>
+<span class="fc" id="L162">            m10.name = &quot;Seasonal Special (Tạm hết)&quot;;</span>
+<span class="fc" id="L163">            m10.category = &quot;Main&quot;;</span>
+<span class="fc" id="L164">            m10.price = new BigDecimal(&quot;80000&quot;);</span>
+<span class="fc" id="L165">            m10.description = &quot;Currently unavailable&quot;;</span>
+<span class="fc" id="L166">            m10.active = false;</span>
+<span class="fc" id="L167">            m10.persist();</span>
+        }
+
+        // Seed Staff Accounts for testing
+<span class="pc bpc" id="L171" title="1 of 2 branches missed.">        if (Staff.count() == 0) {</span>
+            // Manager account
+<span class="fc" id="L173">            Staff manager = new Staff();</span>
+<span class="fc" id="L174">            manager.username = &quot;manager1&quot;;</span>
+<span class="fc" id="L175">            manager.passwordHash = BcryptUtil.bcryptHash(&quot;Manager123!&quot;, 12);</span>
+<span class="fc" id="L176">            manager.displayName = &quot;Nguyễn Văn A&quot;;</span>
+<span class="fc" id="L177">            manager.email = &quot;manager@restaurant.com&quot;;</span>
+<span class="fc" id="L178">            manager.role = StaffRole.MANAGER;</span>
+<span class="fc" id="L179">            manager.active = true;</span>
+<span class="fc" id="L180">            manager.createdAt = OffsetDateTime.now();</span>
+<span class="fc" id="L181">            manager.updatedAt = OffsetDateTime.now();</span>
+<span class="fc" id="L182">            manager.persist();</span>
+
+            // Waiter accounts
+<span class="fc" id="L185">            Staff waiter1 = new Staff();</span>
+<span class="fc" id="L186">            waiter1.username = &quot;waiter1&quot;;</span>
+<span class="fc" id="L187">            waiter1.passwordHash = BcryptUtil.bcryptHash(&quot;Waiter123!&quot;, 12);</span>
+<span class="fc" id="L188">            waiter1.displayName = &quot;Trần Thị B&quot;;</span>
+<span class="fc" id="L189">            waiter1.email = &quot;waiter1@restaurant.com&quot;;</span>
+<span class="fc" id="L190">            waiter1.role = StaffRole.WAITER;</span>
+<span class="fc" id="L191">            waiter1.active = true;</span>
+<span class="fc" id="L192">            waiter1.createdAt = OffsetDateTime.now();</span>
+<span class="fc" id="L193">            waiter1.updatedAt = OffsetDateTime.now();</span>
+<span class="fc" id="L194">            waiter1.persist();</span>
+
+<span class="fc" id="L196">            Staff waiter2 = new Staff();</span>
+<span class="fc" id="L197">            waiter2.username = &quot;waiter2&quot;;</span>
+<span class="fc" id="L198">            waiter2.passwordHash = BcryptUtil.bcryptHash(&quot;Waiter123!&quot;, 12);</span>
+<span class="fc" id="L199">            waiter2.displayName = &quot;Lê Văn C&quot;;</span>
+<span class="fc" id="L200">            waiter2.email = &quot;waiter2@restaurant.com&quot;;</span>
+<span class="fc" id="L201">            waiter2.role = StaffRole.WAITER;</span>
+<span class="fc" id="L202">            waiter2.active = true;</span>
+<span class="fc" id="L203">            waiter2.createdAt = OffsetDateTime.now();</span>
+<span class="fc" id="L204">            waiter2.updatedAt = OffsetDateTime.now();</span>
+<span class="fc" id="L205">            waiter2.persist();</span>
+
+            // Kitchen staff
+<span class="fc" id="L208">            Staff kitchen1 = new Staff();</span>
+<span class="fc" id="L209">            kitchen1.username = &quot;kitchen1&quot;;</span>
+<span class="fc" id="L210">            kitchen1.passwordHash = BcryptUtil.bcryptHash(&quot;Kitchen123!&quot;, 12);</span>
+<span class="fc" id="L211">            kitchen1.displayName = &quot;Phạm Thị D&quot;;</span>
+<span class="fc" id="L212">            kitchen1.email = &quot;kitchen1@restaurant.com&quot;;</span>
+<span class="fc" id="L213">            kitchen1.role = StaffRole.KITCHEN;</span>
+<span class="fc" id="L214">            kitchen1.active = true;</span>
+<span class="fc" id="L215">            kitchen1.createdAt = OffsetDateTime.now();</span>
+<span class="fc" id="L216">            kitchen1.updatedAt = OffsetDateTime.now();</span>
+<span class="fc" id="L217">            kitchen1.persist();</span>
+
+<span class="fc" id="L219">            Staff kitchen2 = new Staff();</span>
+<span class="fc" id="L220">            kitchen2.username = &quot;kitchen2&quot;;</span>
+<span class="fc" id="L221">            kitchen2.passwordHash = BcryptUtil.bcryptHash(&quot;Kitchen123!&quot;, 12);</span>
+<span class="fc" id="L222">            kitchen2.displayName = &quot;Hoàng Văn E&quot;;</span>
+<span class="fc" id="L223">            kitchen2.email = &quot;kitchen2@restaurant.com&quot;;</span>
+<span class="fc" id="L224">            kitchen2.role = StaffRole.KITCHEN;</span>
+<span class="fc" id="L225">            kitchen2.active = true;</span>
+<span class="fc" id="L226">            kitchen2.createdAt = OffsetDateTime.now();</span>
+<span class="fc" id="L227">            kitchen2.updatedAt = OffsetDateTime.now();</span>
+<span class="fc" id="L228">            kitchen2.persist();</span>
+
+            // Inactive staff for testing
+<span class="fc" id="L231">            Staff inactiveStaff = new Staff();</span>
+<span class="fc" id="L232">            inactiveStaff.username = &quot;inactive1&quot;;</span>
+<span class="fc" id="L233">            inactiveStaff.passwordHash = BcryptUtil.bcryptHash(&quot;Inactive123!&quot;, 12);</span>
+<span class="fc" id="L234">            inactiveStaff.displayName = &quot;Đỗ Văn F (Đã nghỉ)&quot;;</span>
+<span class="fc" id="L235">            inactiveStaff.email = &quot;inactive@restaurant.com&quot;;</span>
+<span class="fc" id="L236">            inactiveStaff.role = StaffRole.WAITER;</span>
+<span class="fc" id="L237">            inactiveStaff.active = false;</span>
+<span class="fc" id="L238">            inactiveStaff.createdAt = OffsetDateTime.now().minusMonths(3);</span>
+<span class="fc" id="L239">            inactiveStaff.updatedAt = OffsetDateTime.now();</span>
+<span class="fc" id="L240">            inactiveStaff.persist();</span>
+        }
+
+        // Seed Bills and Payments for Weekly Revenue Report Testing
+        // Creates data for last 7 days (ending yesterday) to ensure always showing 7
+        // full days
+<span class="pc bpc" id="L246" title="1 of 2 branches missed.">        if (Bill.count() == 0) {</span>
+<span class="fc" id="L247">            LocalDate today = LocalDate.now();</span>
+<span class="fc" id="L248">            LocalDate startDate = today.minusDays(7); // 7 days ago</span>
+
+            // Weekly revenue data: { dayOffset, revenue, orderCount }
+            // dayOffset 1-7 represents yesterday-6 through yesterday
+<span class="fc" id="L252">            int[][] weeklyData = {</span>
+                    { 1, 12000, 45 }, // 6 days ago
+                    { 2, 9500, 38 }, // 5 days ago
+                    { 3, 14000, 52 }, // 4 days ago
+                    { 4, 11000, 48 }, // 3 days ago
+                    { 5, 28000, 95 }, // 2 days ago
+                    { 6, 32000, 110 }, // 1 days ago
+                    { 7, 1000, 1 } // today
+            };
+
+<span class="fc" id="L262">            List&lt;Table&gt; tables = Table.listAll();</span>
+<span class="fc" id="L263">            List&lt;MenuItem&gt; menuItems = MenuItem.find(&quot;active = true&quot;).list();</span>
+<span class="fc" id="L264">            Random random = new Random(42); // Fixed seed for reproducibility</span>
+
+<span class="pc bpc" id="L266" title="2 of 4 branches missed.">            if (!tables.isEmpty() &amp;&amp; !menuItems.isEmpty()) {</span>
+<span class="fc bfc" id="L267" title="All 2 branches covered.">                for (int[] dayData : weeklyData) {</span>
+<span class="fc" id="L268">                    int dayOffset = dayData[0];</span>
+<span class="fc" id="L269">                    int targetRevenue = dayData[1];</span>
+<span class="fc" id="L270">                    int orderCount = dayData[2];</span>
+
+<span class="fc" id="L272">                    LocalDate billDate = startDate.plusDays(dayOffset);</span>
+<span class="fc" id="L273">                    OffsetDateTime startOfDay = billDate.atStartOfDay().atOffset(OffsetDateTime.now().getOffset());</span>
+
+                    // Create bills for this day
+<span class="fc" id="L276">                    int remainingRevenue = targetRevenue;</span>
+<span class="fc bfc" id="L277" title="All 2 branches covered.">                    for (int i = 0; i &lt; orderCount; i++) {</span>
+                        // Calculate bill amount (distribute revenue across orders)
+<span class="fc bfc" id="L279" title="All 2 branches covered.">                        int billAmount = (i == orderCount - 1)</span>
+<span class="fc" id="L280">                                ? remainingRevenue // Last bill gets remaining amount</span>
+<span class="fc" id="L281">                                : remainingRevenue / (orderCount - i) + random.nextInt(20) - 10;</span>
+
+<span class="pc bpc" id="L283" title="1 of 2 branches missed.">                        if (billAmount &lt;= 0)</span>
+<span class="nc" id="L284">                            billAmount = 10;</span>
+<span class="fc" id="L285">                        remainingRevenue -= billAmount;</span>
+
+                        // Create bill
+<span class="fc" id="L288">                        Bill bill = new Bill();</span>
+<span class="fc" id="L289">                        bill.table = tables.get(random.nextInt(tables.size()));</span>
+<span class="fc" id="L290">                        bill.status = BillStatus.PAID;</span>
+<span class="fc" id="L291">                        bill.currency = &quot;EUR&quot;;</span>
+
+                        // Random time during business hours (10 AM - 10 PM)
+<span class="fc" id="L294">                        int hour = 10 + random.nextInt(12);</span>
+<span class="fc" id="L295">                        int minute = random.nextInt(60);</span>
+<span class="fc" id="L296">                        bill.createdAt = startOfDay.plusHours(hour).plusMinutes(minute);</span>
+<span class="fc" id="L297">                        bill.closedAt = bill.createdAt.plusMinutes(30 + random.nextInt(60));</span>
+
+                        // Add random menu items to bill
+<span class="fc" id="L300">                        int itemCount = 1 + random.nextInt(3);</span>
+<span class="fc" id="L301">                        BigDecimal subtotal = BigDecimal.ZERO;</span>
+<span class="fc bfc" id="L302" title="All 2 branches covered.">                        for (int j = 0; j &lt; itemCount; j++) {</span>
+<span class="fc" id="L303">                            MenuItem menuItem = menuItems.get(random.nextInt(menuItems.size()));</span>
+<span class="fc" id="L304">                            int quantity = 1 + random.nextInt(2);</span>
+
+<span class="fc" id="L306">                            BillItem billItem = new BillItem();</span>
+<span class="fc" id="L307">                            billItem.bill = bill;</span>
+<span class="fc" id="L308">                            billItem.menuItem = menuItem;</span>
+<span class="fc" id="L309">                            billItem.quantity = quantity;</span>
+<span class="fc" id="L310">                            billItem.unitPrice = menuItem.price;</span>
+<span class="fc" id="L311">                            billItem.totalPrice = menuItem.price.multiply(BigDecimal.valueOf(quantity));</span>
+<span class="fc" id="L312">                            bill.items.add(billItem);</span>
+
+<span class="fc" id="L314">                            subtotal = subtotal.add(billItem.totalPrice);</span>
+                        }
+
+                        // Adjust to match target amount (simplified approach)
+<span class="fc" id="L318">                        bill.subtotal = BigDecimal.valueOf(billAmount);</span>
+<span class="fc" id="L319">                        bill.totalAmount = BigDecimal.valueOf(billAmount);</span>
+<span class="fc" id="L320">                        bill.persist();</span>
+
+                        // Persist bill items
+<span class="fc bfc" id="L323" title="All 2 branches covered.">                        for (BillItem item : bill.items) {</span>
+<span class="fc" id="L324">                            item.persist();</span>
+<span class="fc" id="L325">                        }</span>
+
+                        // Create payment for the bill
+<span class="fc" id="L328">                        Payment payment = new Payment();</span>
+<span class="fc" id="L329">                        payment.bill = bill;</span>
+<span class="fc" id="L330">                        payment.amount = bill.totalAmount;</span>
+<span class="fc" id="L331">                        payment.currency = &quot;EUR&quot;;</span>
+
+                        // Random payment method
+<span class="fc" id="L334">                        PaymentMethod[] methods = { PaymentMethod.CASH, PaymentMethod.CARD, PaymentMethod.ONLINE };</span>
+<span class="fc" id="L335">                        payment.method = methods[random.nextInt(methods.length)];</span>
+<span class="fc" id="L336">                        payment.status = PaymentStatus.COMPLETED;</span>
+<span class="fc" id="L337">                        payment.createdAt = bill.closedAt;</span>
+<span class="fc" id="L338">                        payment.paidAt = bill.closedAt;</span>
+<span class="fc" id="L339">                        payment.transactionRef = &quot;TXN-&quot; + billDate + &quot;-&quot; + i;</span>
+<span class="fc" id="L340">                        payment.persist();</span>
+                    }
+                }
+            }
+        }
+
+<span class="fc" id="L346">        System.out.println(&quot;✅ Data seeding completed:&quot;);</span>
+<span class="fc" id="L347">        System.out.println(&quot;   - Tables: &quot; + Table.count());</span>
+<span class="fc" id="L348">        System.out.println(&quot;   - Menu Items: &quot; + MenuItem.count());</span>
+<span class="fc" id="L349">        System.out.println(&quot;   - Staff: &quot; + Staff.count());</span>
+<span class="fc" id="L350">        System.out.println(&quot;   - Bills: &quot; + Bill.count());</span>
+<span class="fc" id="L351">        System.out.println(&quot;   - Payments: &quot; + Payment.count());</span>
+<span class="fc" id="L352">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

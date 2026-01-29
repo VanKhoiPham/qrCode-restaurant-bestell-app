@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PromotionService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">qr-restaurant-backend</a> &gt; <a href="index.source.html" class="el_package">com.example.promotion.service</a> &gt; <span class="el_source">PromotionService.java</span></div><h1>PromotionService.java</h1><pre class="source lang-java linenums">package com.example.promotion.service;
+
+import com.example.common.domain.DiscountType;
+import com.example.common.domain.PromotionScope;
+import com.example.payment.model.Bill;
+import com.example.payment.model.BillItem;
+import com.example.promotion.model.Promotion;
+import com.example.promotion.model.PromotionTarget;
+import com.example.promotion.repository.PromotionRepository;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@ApplicationScoped
+<span class="nc" id="L20">public class PromotionService {</span>
+
+    @Inject
+    PromotionRepository promotionRepository;
+
+    @Inject
+    com.example.payment.repository.BillRepository billRepository;
+
+    public List&lt;Promotion&gt; listAll() {
+<span class="nc" id="L29">        return promotionRepository.listAll();</span>
+    }
+
+    public List&lt;Promotion&gt; listActive() {
+<span class="nc" id="L33">        return promotionRepository.listActive();</span>
+    }
+
+    public Promotion findById(Long id) {
+<span class="nc" id="L37">        return promotionRepository.findById(id);</span>
+    }
+
+    @Transactional
+    public Promotion create(Promotion promotion) {
+<span class="nc bnc" id="L42" title="All 2 branches missed.">        if (promotion.startDate == null)</span>
+<span class="nc" id="L43">            promotion.startDate = OffsetDateTime.now();</span>
+<span class="nc bnc" id="L44" title="All 2 branches missed.">        if (promotion.endDate == null)</span>
+<span class="nc" id="L45">            promotion.endDate = OffsetDateTime.now().plusMonths(1);</span>
+
+<span class="nc bnc" id="L47" title="All 2 branches missed.">        if (promotion.targets != null) {</span>
+<span class="nc bnc" id="L48" title="All 2 branches missed.">            for (PromotionTarget target : promotion.targets) {</span>
+<span class="nc" id="L49">                target.promotion = promotion;</span>
+<span class="nc" id="L50">            }</span>
+        }
+
+<span class="nc" id="L53">        promotionRepository.persist(promotion);</span>
+<span class="nc" id="L54">        return promotion;</span>
+    }
+
+    @Transactional
+    public Promotion update(Long id, Promotion updated) {
+<span class="nc" id="L59">        Promotion existing = promotionRepository.findById(id);</span>
+<span class="nc bnc" id="L60" title="All 2 branches missed.">        if (existing == null)</span>
+<span class="nc" id="L61">            return null;</span>
+
+<span class="nc" id="L63">        existing.name = updated.name;</span>
+<span class="nc" id="L64">        existing.description = updated.description;</span>
+<span class="nc" id="L65">        existing.code = updated.code;</span>
+<span class="nc" id="L66">        existing.discountType = updated.discountType;</span>
+<span class="nc" id="L67">        existing.discountValue = updated.discountValue;</span>
+<span class="nc" id="L68">        existing.startDate = updated.startDate;</span>
+<span class="nc" id="L69">        existing.endDate = updated.endDate;</span>
+<span class="nc" id="L70">        existing.scope = updated.scope;</span>
+<span class="nc" id="L71">        existing.minOrderValue = updated.minOrderValue;</span>
+<span class="nc" id="L72">        existing.isActive = updated.isActive;</span>
+
+<span class="nc" id="L74">        existing.isActive = updated.isActive;</span>
+
+        // Handle targets update
+<span class="nc bnc" id="L77" title="All 2 branches missed.">        if (updated.targets != null) {</span>
+            // Clear existing targets
+<span class="nc" id="L79">            existing.targets.clear();</span>
+
+            // Add new targets
+<span class="nc bnc" id="L82" title="All 2 branches missed.">            for (PromotionTarget t : updated.targets) {</span>
+<span class="nc" id="L83">                PromotionTarget newTarget = new PromotionTarget();</span>
+<span class="nc" id="L84">                newTarget.promotion = existing;</span>
+<span class="nc" id="L85">                newTarget.targetType = t.targetType;</span>
+<span class="nc" id="L86">                newTarget.targetId = t.targetId;</span>
+<span class="nc" id="L87">                existing.targets.add(newTarget);</span>
+<span class="nc" id="L88">            }</span>
+        }
+
+<span class="nc" id="L91">        return existing;</span>
+    }
+
+    @Transactional
+    public boolean toggleStatus(Long id, boolean isActive) {
+<span class="nc" id="L96">        Promotion p = promotionRepository.findById(id);</span>
+<span class="nc bnc" id="L97" title="All 2 branches missed.">        if (p == null)</span>
+<span class="nc" id="L98">            return false;</span>
+<span class="nc" id="L99">        p.isActive = isActive;</span>
+<span class="nc" id="L100">        return true;</span>
+    }
+
+    @Transactional
+    public void delete(Long id) {
+<span class="nc" id="L105">        promotionRepository.deleteById(id);</span>
+<span class="nc" id="L106">    }</span>
+
+    @Transactional
+    public void addTargets(Long promotionId, List&lt;String&gt; targetIds) {
+<span class="nc" id="L110">        Promotion promotion = promotionRepository.findById(promotionId);</span>
+<span class="nc bnc" id="L111" title="All 2 branches missed.">        if (promotion == null)</span>
+<span class="nc" id="L112">            throw new IllegalArgumentException(&quot;Promotion not found&quot;);</span>
+
+<span class="nc" id="L114">        String typeByType = promotion.scope.name(); // Use scope name as target type by default</span>
+
+<span class="nc bnc" id="L116" title="All 2 branches missed.">        for (String tid : targetIds) {</span>
+            // Check if already exists to avoid duplicates
+<span class="nc" id="L118">            boolean exists = promotion.targets.stream().anyMatch(t -&gt; t.targetId.equals(tid));</span>
+<span class="nc bnc" id="L119" title="All 2 branches missed.">            if (!exists) {</span>
+<span class="nc" id="L120">                PromotionTarget target = new PromotionTarget();</span>
+<span class="nc" id="L121">                target.promotion = promotion;</span>
+<span class="nc" id="L122">                target.targetId = tid;</span>
+<span class="nc" id="L123">                target.targetType = typeByType;</span>
+<span class="nc" id="L124">                promotion.targets.add(target);</span>
+            }
+<span class="nc" id="L126">        }</span>
+<span class="nc" id="L127">        promotionRepository.persist(promotion);</span>
+<span class="nc" id="L128">    }</span>
+
+    @Transactional
+    public void removeTargets(Long promotionId, List&lt;String&gt; targetIds) {
+<span class="nc" id="L132">        Promotion promotion = promotionRepository.findById(promotionId);</span>
+<span class="nc bnc" id="L133" title="All 2 branches missed.">        if (promotion == null)</span>
+<span class="nc" id="L134">            throw new IllegalArgumentException(&quot;Promotion not found&quot;);</span>
+
+<span class="nc" id="L136">        promotion.targets.removeIf(t -&gt; targetIds.contains(t.targetId));</span>
+<span class="nc" id="L137">        promotionRepository.persist(promotion);</span>
+<span class="nc" id="L138">    }</span>
+
+    // Calculation Logic
+    public CalculationResult calculateDiscount(Bill bill) {
+<span class="nc" id="L142">        List&lt;Promotion&gt; activePromotions = promotionRepository.listActive();</span>
+<span class="nc" id="L143">        BigDecimal totalDiscount = BigDecimal.ZERO;</span>
+<span class="nc" id="L144">        List&lt;Promotion&gt; appliedPromotions = new ArrayList&lt;&gt;();</span>
+
+<span class="nc bnc" id="L146" title="All 2 branches missed.">        for (Promotion promo : activePromotions) {</span>
+<span class="nc bnc" id="L147" title="All 2 branches missed.">            if (!promo.isValid())</span>
+<span class="nc" id="L148">                continue;</span>
+
+            // Check Min Order Value
+<span class="nc bnc" id="L151" title="All 4 branches missed.">            if (promo.minOrderValue != null &amp;&amp; bill.subtotal.compareTo(promo.minOrderValue) &lt; 0) {</span>
+<span class="nc" id="L152">                continue;</span>
+            }
+
+<span class="nc" id="L155">            BigDecimal discountFromPromo = BigDecimal.ZERO;</span>
+
+<span class="nc bnc" id="L157" title="All 5 branches missed.">            switch (promo.scope) {</span>
+                case GLOBAL:
+<span class="nc" id="L159">                    discountFromPromo = calculateSingleDiscount(bill.subtotal, promo);</span>
+<span class="nc" id="L160">                    break;</span>
+
+                case ITEM:
+                    // Find items in bill that match targets
+<span class="nc" id="L164">                    List&lt;String&gt; targetItemIds = promo.targets.stream()</span>
+<span class="nc" id="L165">                            .map(t -&gt; t.targetId)</span>
+<span class="nc" id="L166">                            .toList(); // Assuming targetId matches MenuItem ID string</span>
+
+<span class="nc bnc" id="L168" title="All 2 branches missed.">                    for (BillItem item : bill.items) {</span>
+                        // This requires BillItem -&gt; MenuItem relation and checking ID
+<span class="nc bnc" id="L170" title="All 4 branches missed.">                        if (item.menuItem != null &amp;&amp; targetItemIds.contains(String.valueOf(item.menuItem.id))) {</span>
+<span class="nc" id="L171">                            discountFromPromo = discountFromPromo.add(calculateSingleDiscount(item.totalPrice, promo));</span>
+                        }
+<span class="nc" id="L173">                    }</span>
+<span class="nc" id="L174">                    break;</span>
+
+                case CATEGORY:
+<span class="nc" id="L177">                    List&lt;String&gt; targetCategories = promo.targets.stream()</span>
+<span class="nc" id="L178">                            .map(t -&gt; t.targetId)</span>
+<span class="nc" id="L179">                            .toList();</span>
+
+<span class="nc bnc" id="L181" title="All 2 branches missed.">                    for (BillItem item : bill.items) {</span>
+<span class="nc bnc" id="L182" title="All 4 branches missed.">                        if (item.menuItem != null &amp;&amp; targetCategories.contains(item.menuItem.category)) {</span>
+<span class="nc" id="L183">                            discountFromPromo = discountFromPromo.add(calculateSingleDiscount(item.totalPrice, promo));</span>
+                        }
+<span class="nc" id="L185">                    }</span>
+<span class="nc" id="L186">                    break;</span>
+
+                case TABLE:
+<span class="nc bnc" id="L189" title="All 2 branches missed.">                    if (bill.table != null) {</span>
+<span class="nc" id="L190">                        List&lt;String&gt; targetTables = promo.targets.stream().map(t -&gt; t.targetId).toList();</span>
+<span class="nc bnc" id="L191" title="All 2 branches missed.">                        if (targetTables.contains(String.valueOf(bill.table.id))</span>
+<span class="nc bnc" id="L192" title="All 2 branches missed.">                                || targetTables.contains(bill.table.code)) {</span>
+<span class="nc" id="L193">                            discountFromPromo = calculateSingleDiscount(bill.subtotal, promo);</span>
+                        }
+                    }
+                    break;
+
+                // CUSTOMER scope would need logic checking bill.guestSession or customer link
+            }
+
+<span class="nc bnc" id="L201" title="All 2 branches missed.">            if (discountFromPromo.compareTo(BigDecimal.ZERO) &gt; 0) {</span>
+<span class="nc" id="L202">                totalDiscount = totalDiscount.add(discountFromPromo);</span>
+<span class="nc" id="L203">                appliedPromotions.add(promo);</span>
+            }
+<span class="nc" id="L205">        }</span>
+
+        // Ensure discount doesn't exceed subtotal
+<span class="nc bnc" id="L208" title="All 2 branches missed.">        if (totalDiscount.compareTo(bill.subtotal) &gt; 0) {</span>
+<span class="nc" id="L209">            totalDiscount = bill.subtotal;</span>
+        }
+
+<span class="nc" id="L212">        return new CalculationResult(totalDiscount, appliedPromotions);</span>
+    }
+
+    private BigDecimal calculateSingleDiscount(BigDecimal amount, Promotion promo) {
+<span class="nc bnc" id="L216" title="All 2 branches missed.">        if (promo.discountType == DiscountType.FIXED_AMOUNT) {</span>
+<span class="nc" id="L217">            return promo.discountValue;</span>
+        } else {
+<span class="nc" id="L219">            return amount.multiply(promo.discountValue).divide(BigDecimal.valueOf(100));</span>
+        }
+    }
+
+    public static class CalculationResult {
+        public BigDecimal totalDiscount;
+        public List&lt;Promotion&gt; appliedPromotions;
+
+<span class="nc" id="L227">        public CalculationResult(BigDecimal totalDiscount, List&lt;Promotion&gt; appliedPromotions) {</span>
+<span class="nc" id="L228">            this.totalDiscount = totalDiscount;</span>
+<span class="nc" id="L229">            this.appliedPromotions = appliedPromotions;</span>
+<span class="nc" id="L230">        }</span>
+    }
+
+    @Transactional
+    public Bill applyPromotionToBill(Long billId) {
+<span class="nc" id="L235">        Bill bill = billRepository.findById(billId);</span>
+<span class="nc bnc" id="L236" title="All 2 branches missed.">        if (bill == null) {</span>
+<span class="nc" id="L237">            throw new IllegalArgumentException(&quot;Bill not found: &quot; + billId);</span>
+        }
+
+        // Calculate discount based on current bill state
+<span class="nc" id="L241">        CalculationResult result = calculateDiscount(bill);</span>
+
+        // Update bill with discount and recalc total
+<span class="nc" id="L244">        bill.discountAmount = result.totalDiscount;</span>
+<span class="nc bnc" id="L245" title="All 2 branches missed.">        if (bill.subtotal != null) {</span>
+<span class="nc" id="L246">            bill.totalAmount = bill.subtotal.subtract(bill.discountAmount);</span>
+        }
+
+        // Ensure total is not negative
+<span class="nc bnc" id="L250" title="All 2 branches missed.">        if (bill.totalAmount.compareTo(BigDecimal.ZERO) &lt; 0) {</span>
+<span class="nc" id="L251">            bill.totalAmount = BigDecimal.ZERO;</span>
+        }
+
+<span class="nc" id="L254">        billRepository.persist(bill);</span>
+
+        // Force initialize lazy collections to avoid serialization errors
+<span class="nc" id="L257">        bill.items.forEach(item -&gt; {</span>
+<span class="nc bnc" id="L258" title="All 2 branches missed.">            if (item.menuItem != null) {</span>
+<span class="nc" id="L259">                item.menuItem.tags.size();</span>
+            }
+<span class="nc" id="L261">        });</span>
+<span class="nc" id="L262">        bill.payments.size();</span>
+
+<span class="nc" id="L264">        return bill;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
