@@ -323,7 +323,7 @@ quarkus.http.host=0.0.0.0
 # ==============================
 # DATASOURCE (DEV WITH H2 IN-MEMORY)
 # ==============================
-# Dev dùng H2 in-memory cho nhanh, không c?n t?o DB th? công
+# For dev use H2 in-memory for speed, no manual DB creation needed
 quarkus.datasource.db-kind=h2
 quarkus.datasource.jdbc.url=jdbc:h2:mem:qr_restaurant;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
 quarkus.datasource.username=sa
@@ -333,8 +333,8 @@ quarkus.datasource.password=sa
 # HIBERNATE ORM
 # ==============================
 # Cho DEV: Hibernate s? t? t?o / update b?ng t? Entity
-# (các b?ng hi?n t?i nh? tables, menu_items, order_items...)
-# Flyway có th? thêm các b?ng m?i nh? bills/payments song song.
+# (existing tables like tables, menu_items, order_items...)
+# Flyway can add new tables like bills/payments in parallel.
 quarkus.hibernate-orm.database.generation=update
 
 # (optional) Log SQL cho d? debug
@@ -345,15 +345,15 @@ quarkus.hibernate-orm.database.generation=update
 # ==============================
 # FLYWAY MIGRATION
 # ==============================
-# Dùng ?? ch?y các file db/migration/Vxx__*.sql (ví d? V04__billing.sql)
+# Used to run db/migration/Vxx__*.sql files (e.g., V04__billing.sql)
 # V?i H2 in-memory:
 # - Khi app start: H2 t?o DB in-memory
 # - Flyway ch?y migration
-# - Hibernate update các b?ng còn thi?u.
+# - Hibernate updates any missing tables.
 quarkus.flyway.migrate-at-start=true
 # Th? m?c m?c ??nh: classpath:db/migration
 # => ??t file ?: src/main/resources/db/migration/V04__billing.sql
-# N?u b?n dùng ?úng th? m?c này, KHÔNG c?n set quarkus.flyway.locations
+# If you use this directory, you do NOT need to set quarkus.flyway.locations
 
 
 # ==============================
@@ -368,19 +368,19 @@ quarkus.http.cors.origins=*
 
 
 
-# Nh? có PATCH n?u sau này b?n c?n
+# Remember to include PATCH if needed later
 quarkus.http.cors.methods=GET,POST,PUT,DELETE,OPTIONS,PATCH
 
-# Header ???c phép g?i lên server
+# Headers allowed to be sent to server
 quarkus.http.cors.headers=Accept,Authorization,Content-Type,X-Requested-With,X-Staff-Role
 
-# N?u FE dùng credentials (cookie/session/JWT trong cookie) thì b?t true
+# If FE uses credentials (cookie/session/JWT in cookie) then set true
 quarkus.http.cors.access-control-allow-credentials=true
 
 # Header mu?n expose ra cho FE
 quarkus.http.cors.exposed-headers=Location
 
-# Cache preflight (OPTIONS) trong 1 ngày
+# Cache preflight (OPTIONS) for 1 day
 quarkus.http.cors.max-age=86400
 
 # ==============================
@@ -901,7 +901,7 @@ public class PaymentResource {
     @Inject BillingService billingService;
     @Inject PaymentRepository paymentRepository;
 
-    // Tạo payment mới cho 1 bill
+    // Create a new payment for a bill
     @POST
     @Transactional
     public Payment createPayment(RegisterPaymentRequest req) {
@@ -918,7 +918,7 @@ public class PaymentResource {
         );
     }
 
-    // Lấy chi tiết 1 payment
+    // Get payment details
     @GET
     @Path("/{id}")
     public Payment getPayment(@PathParam("id") Long id) {
@@ -929,7 +929,7 @@ public class PaymentResource {
         return p;
     }
 
-    // List payments, có thể filter theo billId
+    // List payments, can filter by billId
     @GET
     public List<Payment> listPayments(@QueryParam("billId") Long billId) {
         if (billId != null) {
@@ -979,7 +979,7 @@ public class BillResource {
 
         return billingService.createBill(
                 req.tableId,
-                req.guestSessionId, // null => bill cho cả bàn
+                req.guestSessionId, // null => bill for the whole table
                 req.note);
     }
 
@@ -991,7 +991,7 @@ public class BillResource {
         return billingService.createEmptyBillForGuest(guestSessionId);
     }
 
-    // Lấy chi tiết 1 bill theo id
+    // Get bill details by id
     @GET
     @Path("/{id}")
     public Bill getBill(@PathParam("id") Long id) {
@@ -1002,7 +1002,7 @@ public class BillResource {
         return bill;
     }
 
-    // List bill, có thể filter theo tableId và status
+    // List bills, can filter by tableId and status
     @GET
     public List<Bill> listBills(@QueryParam("tableId") Long tableId,
             @QueryParam("guestSessionId") Long guestSessionId,
@@ -1039,7 +1039,7 @@ public class BillResource {
 
         BillItem item = billingService.addItemToBill(billId, req.menuItemId, req.quantity);
 
-        // override description nếu FE gửi
+        // override description if FE sends it
         if (req.description != null && !req.description.isBlank()) {
             item.description = req.description;
         }

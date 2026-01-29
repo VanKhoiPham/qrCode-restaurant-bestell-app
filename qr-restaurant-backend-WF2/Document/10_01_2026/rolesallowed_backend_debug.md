@@ -1,70 +1,70 @@
-﻿# WF2 Backend + RolesAllowed Integration - Debug Summary (10_01_2026)
+# WF2 Backend + RolesAllowed Integration - Debug Summary (10_01_2026)
 
-## Mục tiêu
-- Bảo vệ endpoint bằng @RolesAllowed.
-- Cho phép frontend truy cập bằng token từ /api/auth/login.
+## Goals
+- Protect endpoints with @RolesAllowed.
+- Allow frontend access using the token from /api/auth/login.
 
-## Tổng quan vấn đề ban đầu
-- 401/403 do thiếu cơ chế auth thật sự cho @RolesAllowed.
-- “blocking operation on IO thread” do gọi DB từ IO thread.
-- CORS preflight fail vì thiếu header X-Staff-Role.
+## Initial Issues Overview
+- 401/403 due to missing real auth mechanism for @RolesAllowed.
+- "blocking operation on IO thread" caused by DB calls on IO thread.
+- CORS preflight failed because the X-Staff-Role header was missing.
 
-## Thay đổi backend chính
-### 1) Thêm RolesAllowed cho endpoint
-- @RolesAllowed cho các resource manager, bills, staff, reports, promotions, kitchen, v.v.
+## Main Backend Changes
+### 1) Add RolesAllowed to endpoints
+- Added @RolesAllowed to manager, bills, staff, reports, promotions, kitchen resources, etc.
 
-### 2) Tạo session token
-- Đã tạo model `StaffSession` và service lưu token khi login.
-- `AuthResource` tạo session và trả token.
+### 2) Create session token
+- Added `StaffSession` model and service to store token on login.
+- `AuthResource` creates the session and returns the token.
 
 ### 3) Auth filter (final)
-- Đã thử cơ chế HttpAuthenticationMechanism/IdentityProvider => gây blocking trên IO thread.
-- Đã loại bỏ mechanism và dùng filter đơn giản để set SecurityIdentity.
-- Filter hiện lấy `token` từ header/query/cookie và `role` từ `X-Staff-Role` hoặc cookie `staff-info`.
-- Filter không truy cập DB (tránh blocking).
+- Tried HttpAuthenticationMechanism/IdentityProvider -> caused blocking on IO thread.
+- Removed mechanism and used a simple filter to set SecurityIdentity.
+- Filter reads `token` from header/query/cookie and `role` from `X-Staff-Role` or cookie `staff-info`.
+- Filter does not access DB (avoids blocking).
 
-**File hiện dùng:**
+**Current file used:**
 - `src/main/java/com/example/security/StaffIdentityFilter.java`
 
 ### 4) CORS
-- Thêm `X-Staff-Role` vào `quarkus.http.cors.headers`.
+- Added `X-Staff-Role` to `quarkus.http.cors.headers`.
 
 ### 5) Block IO thread issues
-- Gắn @Blocking cho REST resources để cho phép gọi Panache/DB.
+- Added @Blocking to REST resources to allow Panache/DB access.
 
-## Những lỗi đã gặp và cách xử lý
+## Errors Encountered and Fixes
 1) **401 Unauthorized**
-   - Nguyên nhân: thiếu auth mechanism cho @RolesAllowed.
-   - Fix: thêm filter set SecurityIdentity.
+   - Cause: missing auth mechanism for @RolesAllowed.
+   - Fix: add filter to set SecurityIdentity.
 
 2) **CORS blocked (X-Staff-Role)**
-   - Fix: cập nhật `application.properties`.
+   - Fix: update `application.properties`.
 
 3) **Blocking operation on IO thread**
-   - Nguyên nhân: DB access trong auth mechanism hoặc REST Reactive thread.
-   - Fix: gỡ mechanism gây block, thêm @Blocking cho resource.
+   - Cause: DB access in auth mechanism or REST Reactive thread.
+   - Fix: remove blocking mechanism and add @Blocking to resource.
 
-4) **Filter không chạy**
-   - Nguyên nhân: dùng `ContainerRequestFilter` không hợp với REST Reactive.
-   - Fix: dùng `@ServerRequestFilter(preMatching = true)`.
+4) **Filter not running**
+   - Cause: using `ContainerRequestFilter` is not compatible with REST Reactive.
+   - Fix: use `@ServerRequestFilter(preMatching = true)`.
 
 5) **@Blocking build error**
-   - @Blocking không được phép trên non-entrypoint method.
-   - Fix: bỏ @Blocking khỏi filter method.
+   - @Blocking not allowed on non-entrypoint method.
+   - Fix: remove @Blocking from filter method.
 
-## Kết quả cuối cùng
-- Các endpoint manager/bills/reports/menu hoạt động với RolesAllowed.
-- Frontend gửi token + role → filter set identity → RolesAllowed pass.
+## Final Result
+- Manager/bills/reports/menu endpoints work with RolesAllowed.
+- Frontend sends token + role -> filter sets identity -> RolesAllowed passes.
 
-## Lưu ý kỹ thuật
-- Auth hiện **không validate token trong DB** (tạm thời) để tránh blocking.
-- Nếu cần chuẩn hóa, nên triển khai Reactive IdentityProvider hoặc dùng JWT.
+## Technical Notes
+- Auth currently **does not validate token in DB** (temporary) to avoid blocking.
+- If standardization is required, implement a Reactive IdentityProvider or use JWT.
 
-## File thay đổi chính
+## Main Files Changed
 - `src/main/resources/application.properties` (CORS headers)
 - `src/main/java/com/example/security/StaffIdentityFilter.java`
 - `src/main/java/com/example/staff/rest/AuthResource.java`
 - `src/main/java/com/example/staff/model/StaffSession.java`
 - `src/main/java/com/example/staff/repository/StaffSessionRepository.java`
 - `src/main/java/com/example/staff/service/StaffSessionService.java`
-- Nhiều resource: thêm @RolesAllowed + @Blocking
+- Many resources: add @RolesAllowed + @Blocking

@@ -1,6 +1,6 @@
 # API Endpoints Reference
 
-Tài liệu tham khảo đầy đủ các API endpoints trong QR Restaurant Backend.
+Complete reference of API endpoints in the QR Restaurant Backend.
 
 **Base URL**: `http://localhost:8080`
 
@@ -8,7 +8,7 @@ Tài liệu tham khảo đầy đủ các API endpoints trong QR Restaurant Back
 
 ## Table APIs
 
-### Lấy danh sách tất cả bàn
+### Get all tables
 ```
 GET /api/tables
 ```
@@ -18,23 +18,23 @@ GET /api/tables
   {
     "id": 1,
     "code": "T1",
-    "name": "Bàn 1"
+    "name": "Table 1"
   }
 ]
 ```
 
-### Lấy thông tin bàn theo code
+### Get table info by code
 ```
 GET /api/tables/{code}
 ```
-**Path Parameter**: `code` - Mã bàn (ví dụ: "T1")
+**Path Parameter**: `code` - Table code (e.g., "T1")
 
 **Response**: `200 OK`
 ```json
 {
   "id": 1,
   "code": "T1",
-  "name": "Bàn 1"
+  "name": "Table 1"
 }
 ```
 
@@ -42,7 +42,7 @@ GET /api/tables/{code}
 
 ## Guest Session APIs
 
-### Tạo guest session mới
+### Create new guest session
 ```
 POST /api/guest-sessions
 ```
@@ -50,7 +50,7 @@ POST /api/guest-sessions
 ```json
 {
   "tableCode": "T1",
-  "nickname": "Khách A"
+  "nickname": "Guest A"
 }
 ```
 
@@ -60,18 +60,18 @@ POST /api/guest-sessions
   "id": 1,
   "tableId": 1,
   "tableCode": "T1",
-  "tableName": "Bàn 1",
-  "nickname": "Khách A",
+  "tableName": "Table 1",
+  "nickname": "Guest A",
   "active": true,
   "createdAt": "2025-12-06T14:30:00"
 }
 ```
 
-### Lấy guest sessions theo bàn
+### Get guest sessions by table
 ```
 GET /api/guest-sessions/table/{code}
 ```
-**Path Parameter**: `code` - Mã bàn
+**Path Parameter**: `code` - Table code
 
 **Response**: `200 OK`
 ```json
@@ -80,15 +80,15 @@ GET /api/guest-sessions/table/{code}
     "id": 1,
     "tableId": 1,
     "tableCode": "T1",
-    "tableName": "Bàn 1",
-    "nickname": "Khách A",
+    "tableName": "Table 1",
+    "nickname": "Guest A",
     "active": true,
     "createdAt": "2025-12-06T14:30:00"
   }
 ]
 ```
 
-### Đóng guest session
+### Close guest session
 ```
 POST /api/guest-sessions/{id}/close
 ```
@@ -107,7 +107,7 @@ POST /api/guest-sessions/{id}/close
 
 ## Menu APIs
 
-### Lấy danh sách menu
+### Get menu list
 ```
 GET /api/menu
 ```
@@ -116,13 +116,13 @@ GET /api/menu
 [
   {
     "id": 1,
-    "name": "Trà đào cam sả",
+    "name": "Peach Lemongrass Tea",
     "price": 45000,
     "active": true
   },
   {
     "id": 2,
-    "name": "Cà phê sữa đá",
+    "name": "Iced Milk Coffee",
     "price": 30000,
     "active": true
   }
@@ -133,7 +133,7 @@ GET /api/menu
 
 ## Order APIs
 
-### Tạo đơn hàng mới (đặt nhiều món cùng lúc)
+### Create new order (multiple items at once)
 ```
 POST /api/orders
 ```
@@ -145,12 +145,12 @@ POST /api/orders
     {
       "menuItemId": 1,
       "quantity": 2,
-      "note": "Ít đá"
+      "note": "Less ice"
     },
     {
       "menuItemId": 2,
       "quantity": 1,
-      "note": "Đường thêm"
+      "note": "Extra sugar"
     }
   ]
 }
@@ -162,13 +162,13 @@ POST /api/orders
   {
     "id": 1,
     "guestSessionId": 1,
-    "guestAlias": "Khách A",
+    "guestAlias": "Guest A",
     "tableId": 1,
-    "tableName": "Bàn 1",
+    "tableName": "Table 1",
     "menuItemId": 1,
-    "menuItemName": "Trà đào cam sả",
+    "menuItemName": "Peach Lemongrass Tea",
     "quantity": 2,
-    "note": "Ít đá",
+    "note": "Less ice",
     "status": "NEW",
     "createdAt": "2025-12-06T14:35:00"
   },
@@ -179,7 +179,7 @@ POST /api/orders
 ]
 ```
 
-### Lấy orders theo guest session
+### Get orders by guest session
 ```
 GET /api/orders/session/{guestSessionId}
 ```
@@ -191,25 +191,25 @@ GET /api/orders/session/{guestSessionId}
   {
     "id": 1,
     "guestSessionId": 1,
-    "guestAlias": "Khách A",
+    "guestAlias": "Guest A",
     "tableId": 1,
-    "tableName": "Bàn 1",
+    "tableName": "Table 1",
     "menuItemId": 1,
-    "menuItemName": "Trà đào cam sả",
+    "menuItemName": "Peach Lemongrass Tea",
     "quantity": 2,
-    "note": "Ít đá",
+    "note": "Less ice",
     "status": "NEW",
     "createdAt": "2025-12-06T14:35:00"
   }
 ]
 ```
 
-### Lấy orders cho kitchen (theo status)
+### Get orders for kitchen (by status)
 ```
 GET /api/orders/kitchen?status={status}
 ```
 **Query Parameter**: `status` - Order status (default: "NEW")
-- Giá trị hợp lệ: `NEW`, `IN_PROGRESS`, `READY`, `DONE`
+- Valid values: `NEW`, `IN_PROGRESS`, `READY`, `DONE`
 
 **Response**: `200 OK`
 ```json
@@ -217,20 +217,20 @@ GET /api/orders/kitchen?status={status}
   {
     "id": 1,
     "guestSessionId": 1,
-    "guestAlias": "Khách A",
+    "guestAlias": "Guest A",
     "tableId": 1,
-    "tableName": "Bàn 1",
+    "tableName": "Table 1",
     "menuItemId": 1,
-    "menuItemName": "Trà đào cam sả",
+    "menuItemName": "Peach Lemongrass Tea",
     "quantity": 2,
-    "note": "Ít đá",
+    "note": "Less ice",
     "status": "NEW",
     "createdAt": "2025-12-06T14:35:00"
   }
 ]
 ```
 
-### Cập nhật status của order
+### Update order status
 ```
 PATCH /api/orders/{id}/status
 ```
@@ -253,10 +253,10 @@ PATCH /api/orders/{id}/status
 ```
 
 **Valid Status Transitions**:
-- `NEW` → `IN_PROGRESS` hoặc `CANCELED`
-- `IN_PROGRESS` → `READY`, `DONE`, hoặc `CANCELED`
-- `READY` → `DONE` hoặc `CANCELED`
-- `DONE` → `PAID`
+- `NEW` -> `IN_PROGRESS` or `CANCELED`
+- `IN_PROGRESS` -> `READY`, `DONE`, or `CANCELED`
+- `READY` -> `DONE` or `CANCELED`
+- `DONE` -> `PAID`
 
 ### Kitchen Real-time Stream (SSE)
 ```
@@ -264,20 +264,20 @@ GET /api/orders/kitchen/stream
 ```
 **Content-Type**: `text/event-stream`
 
-**Event Stream**: Nhận real-time updates khi có order mới hoặc status thay đổi
+**Event Stream**: Receive real-time updates when new orders arrive or status changes
 
 **Event Format**:
 ```
 data: {
   "id": 1,
   "tableId": 1,
-  "tableName": "Bàn 1",
+  "tableName": "Table 1",
   "guestSessionId": 1,
-  "guestAlias": "Khách A",
+  "guestAlias": "Guest A",
   "menuItemId": 1,
-  "menuItemName": "Trà đào cam sả",
+  "menuItemName": "Peach Lemongrass Tea",
   "quantity": 2,
-  "note": "Ít đá",
+  "note": "Less ice",
   "status": "NEW",
   "createdAt": "2025-12-06T14:35:00",
   "eventType": "NEW_ITEM"
@@ -285,14 +285,14 @@ data: {
 ```
 
 **Event Types**:
-- `NEW_ITEM`: Order mới được tạo
-- `STATUS_CHANGED`: Status của order thay đổi
+- `NEW_ITEM`: New order item created
+- `STATUS_CHANGED`: Order status changed
 
 ---
 
 ## Bill APIs
 
-### Tạo bill mới
+### Create new bill
 ```
 POST /api/bills
 ```
@@ -301,12 +301,12 @@ POST /api/bills
 {
   "tableId": 1,
   "guestSessionId": 1,
-  "note": "Khách yêu cầu hóa đơn riêng"
+  "note": "Guest requests a separate bill"
 }
 ```
 **Note**: 
-- Nếu `guestSessionId = null`: Tạo bill cho toàn bộ bàn
-- Nếu `guestSessionId != null`: Tạo bill cho một guest cụ thể
+- If `guestSessionId = null`: Create bill for the whole table
+- If `guestSessionId != null`: Create bill for a specific guest
 
 **Response**: `201 CREATED`
 ```json
@@ -325,7 +325,7 @@ POST /api/bills
     {
       "id": 1,
       "menuItemId": 1,
-      "description": "Trà đào cam sả (Ít đá)",
+      "description": "Peach Lemongrass Tea (Less ice)",
       "quantity": 2,
       "unitPrice": 45000,
       "totalPrice": 90000
@@ -333,18 +333,18 @@ POST /api/bills
     {
       "id": 2,
       "menuItemId": 2,
-      "description": "Cà phê sữa đá (Đường thêm)",
+      "description": "Iced Milk Coffee (Extra sugar)",
       "quantity": 1,
       "unitPrice": 30000,
       "totalPrice": 30000
     }
   ],
   "payments": [],
-  "note": "Khách yêu cầu hóa đơn riêng"
+  "note": "Guest requests a separate bill"
 }
 ```
 
-### Lấy thông tin bill
+### Get bill details
 ```
 GET /api/bills/{id}
 ```
@@ -364,7 +364,7 @@ GET /api/bills/{id}
 }
 ```
 
-### Thêm item vào bill
+### Add item to bill
 ```
 POST /api/bills/{id}/items
 ```
@@ -383,7 +383,7 @@ POST /api/bills/{id}/items
 {
   "id": 3,
   "menuItemId": 3,
-  "description": "Macha Latte",
+  "description": "Matcha Latte",
   "quantity": 1,
   "unitPrice": 50000,
   "totalPrice": 50000
@@ -394,7 +394,7 @@ POST /api/bills/{id}/items
 
 ## Payment APIs
 
-### Đăng ký payment
+### Register payment
 ```
 POST /api/payments
 ```
@@ -426,11 +426,11 @@ POST /api/payments
 ```
 
 **Side Effect**: 
-- Bill status tự động cập nhật:
-  - `OPEN` → `PARTIALLY_PAID` (nếu chưa đủ)
-  - `OPEN` → `PAID` (nếu đã đủ hoặc thừa)
+- Bill status is automatically updated:
+  - `OPEN` -> `PARTIALLY_PAID` (if not enough)
+  - `OPEN` -> `PAID` (if enough or overpaid)
 
-### Lấy payments của bill
+### Get payments for a bill
 ```
 GET /api/bills/{billId}/payments
 ```
@@ -495,14 +495,14 @@ Access: `http://localhost:8080/q/openapi`
 ## Common Patterns
 
 ### Pagination
-Chưa implement (tất cả endpoints trả về full list)
+Not implemented (all endpoints return full list)
 
 ### Filtering
 - Order: Filter by `status` (query param)
 - Guest Session: Filter by `tableCode` (path param)
 
 ### Sorting
-Chưa implement (sắp xếp mặc định theo `id` hoặc `createdAt`)
+Not implemented (default sort by `id` or `createdAt`)
 
 ---
 

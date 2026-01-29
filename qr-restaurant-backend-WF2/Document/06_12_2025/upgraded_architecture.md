@@ -1,345 +1,345 @@
-# Cấu trúc Project sau Nâng cấp - Manager Features
+# Project Structure After Upgrade - Manager Features
 
-## Tổng quan
+## Overview
 
-Tài liệu này mô tả cấu trúc của **QR Restaurant Backend** sau khi implement đầy đủ các Manager features (UC-M1 đến UC-M5).
+This document describes the **QR Restaurant Backend** structure after implementing all Manager features (UC-M1 to UC-M5).
 
 ---
 
-## Cấu trúc thư mục đầy đủ
+## Full Directory Structure
 
 ```
 qr-restaurant-backend-antigravity/
-│
-├── src/
-│   ├── main/
-│   │   ├── java/com/example/
-│   │   │   │
-│   │   │   ├── common/                      # Shared components
-│   │   │   │   └── domain/
-│   │   │   │       ├── OrderStatus.java
-│   │   │   │       ├── BillStatus.java
-│   │   │   │       ├── PaymentStatus.java
-│   │   │   │       ├── PaymentMethod.java
-│   │   │   │       ├── MenuCategory.java    # [NEW] Category enum
-│   │   │   │       ├── PromotionType.java   # [NEW]
-│   │   │   │       ├── DiscountType.java    # [NEW]
-│   │   │   │       └── ReportType.java      # [NEW]
-│   │   │   │
-│   │   │   ├── auth/                        # [NEW] Authentication module
-│   │   │   │   ├── model/
-│   │   │   │   │   └── StaffAccount.java
-│   │   │   │   ├── repository/
-│   │   │   │   │   └── StaffAccountRepository.java
-│   │   │   │   ├── service/
-│   │   │   │   │   └── AuthService.java
-│   │   │   │   ├── rest/
-│   │   │   │   │   ├── AuthResource.java
-│   │   │   │   │   ├── StaffResource.java
-│   │   │   │   │   ├── LoginRequest.java
-│   │   │   │   │   ├── LoginResponse.java
-│   │   │   │   │   ├── CreateStaffRequest.java
-│   │   │   │   │   ├── UpdateStaffRequest.java
-│   │   │   │   │   ├── ChangePasswordRequest.java
-│   │   │   │   │   └── StaffResponse.java
-│   │   │   │   └── security/
-│   │   │   │       ├── JwtTokenProvider.java
-│   │   │   │       ├── PasswordEncoder.java
-│   │   │   │       └── SecurityConfig.java
-│   │   │   │
-│   │   │   ├── guestsession/                # Guest session module
-│   │   │   │   ├── model/
-│   │   │   │   │   └── GuestSession.java
-│   │   │   │   ├── repository/
-│   │   │   │   │   └── GuestSessionRepository.java
-│   │   │   │   ├── service/
-│   │   │   │   │   └── GuestSessionService.java
-│   │   │   │   └── rest/
-│   │   │   │       ├── GuestSessionResource.java
-│   │   │   │       ├── CreateGuestSessionRequest.java
-│   │   │   │       └── GuestSessionResponse.java
-│   │   │   │
-│   │   │   ├── table/                       # Table module
-│   │   │   │   ├── model/
-│   │   │   │   │   └── Table.java
-│   │   │   │   ├── repository/
-│   │   │   │   │   └── TableRepository.java
-│   │   │   │   ├── service/
-│   │   │   │   │   └── TableService.java
-│   │   │   │   └── rest/
-│   │   │   │       ├── TableResource.java
-│   │   │   │       └── TableResponse.java
-│   │   │   │
-│   │   │   ├── menu/                        # [ENHANCED] Menu module
-│   │   │   │   ├── model/
-│   │   │   │   │   └── MenuItem.java        # [MODIFIED] + category, description, imageUrl
-│   │   │   │   ├── repository/
-│   │   │   │   │   └── MenuItemRepository.java
-│   │   │   │   ├── service/
-│   │   │   │   │   └── MenuService.java     # [MODIFIED] + CRUD operations
-│   │   │   │   └── rest/
-│   │   │   │       ├── MenuResource.java    # [MODIFIED] + Manager endpoints
-│   │   │   │       ├── MenuItemResponse.java
-│   │   │   │       ├── CreateMenuItemRequest.java   # [NEW]
-│   │   │   │       └── UpdateMenuItemRequest.java   # [NEW]
-│   │   │   │
-│   │   │   ├── order/                       # Order module
-│   │   │   │   ├── model/
-│   │   │   │   │   └── OrderItem.java
-│   │   │   │   ├── repository/
-│   │   │   │   │   └── OrderItemRepository.java
-│   │   │   │   ├── service/
-│   │   │   │   │   └── OrderService.java
-│   │   │   │   ├── logic/
-│   │   │   │   │   └── KitchenOrderItemBroadcaster.java
-│   │   │   │   └── rest/
-│   │   │   │       ├── OrderResource.java
-│   │   │   │       ├── CreateOrderRequest.java
-│   │   │   │       ├── UpdateOrderStatusRequest.java
-│   │   │   │       ├── OrderItemResponse.java
-│   │   │   │       ├── KitchenOrderItemEvent.java
-│   │   │   │       └── KitchenOrderItemSseResource.java
-│   │   │   │
-│   │   │   ├── payment/                     # [ENHANCED] Payment module
-│   │   │   │   ├── model/
-│   │   │   │   │   ├── Bill.java
-│   │   │   │   │   ├── BillItem.java
-│   │   │   │   │   └── Payment.java
-│   │   │   │   ├── repository/
-│   │   │   │   │   ├── BillRepository.java
-│   │   │   │   │   ├── BillItemRepository.java
-│   │   │   │   │   └── PaymentRepository.java
-│   │   │   │   ├── service/
-│   │   │   │   │   └── BillingService.java  # [MODIFIED] + enhanced features
-│   │   │   │   └── rest/
-│   │   │   │       ├── BillResource.java    # [MODIFIED] + Manager endpoints
-│   │   │   │       ├── PaymentResource.java
-│   │   │   │       ├── CreateBillRequest.java
-│   │   │   │       ├── AddBillItemRequest.java
-│   │   │   │       ├── UpdateBillItemRequest.java    # [NEW]
-│   │   │   │       ├── ApplyDiscountRequest.java     # [NEW]
-│   │   │   │       ├── RegisterPaymentRequest.java
-│   │   │   │       ├── BillResponse.java
-│   │   │   │       └── PaymentResponse.java
-│   │   │   │
-│   │   │   ├── promotion/                   # [NEW] Promotion module
-│   │   │   │   ├── model/
-│   │   │   │   │   └── Promotion.java
-│   │   │   │   ├── repository/
-│   │   │   │   │   └── PromotionRepository.java
-│   │   │   │   ├── service/
-│   │   │   │   │   └── PromotionService.java
-│   │   │   │   └── rest/
-│   │   │   │       ├── PromotionResource.java
-│   │   │   │       ├── CreatePromotionRequest.java
-│   │   │   │       ├── UpdatePromotionRequest.java
-│   │   │   │       └── PromotionResponse.java
-│   │   │   │
-│   │   │   ├── reports/                     # [NEW] Reports module
-│   │   │   │   ├── model/
-│   │   │   │   │   └── RevenueReport.java
-│   │   │   │   ├── repository/
-│   │   │   │   │   └── RevenueReportRepository.java
-│   │   │   │   ├── service/
-│   │   │   │   │   ├── ReportService.java
-│   │   │   │   │   ├── CsvExportService.java
-│   │   │   │   │   └── PdfExportService.java
-│   │   │   │   └── rest/
-│   │   │   │       ├── ReportResource.java
-│   │   │   │       ├── RevenueReportResponse.java
-│   │   │   │       ├── RevenueByCategory.java
-│   │   │   │       ├── RevenueByPaymentMethod.java
-│   │   │   │       └── TopSellingItem.java
-│   │   │   │
-│   │   │   ├── rating/                      # Rating module (future)
-│   │   │   │   └── service/
-│   │   │   │       └── RatingService.java
-│   │   │   │
-│   │   │   ├── exception/                   # Exception handling
-│   │   │   │   └── GlobalExceptionMapper.java
-│   │   │   │
-│   │   │   ├── DataSeeder.java              # Initial data seeding
-│   │   │   ├── ExampleResource.java
-│   │   │   └── StartWebSocket.java
-│   │   │
-│   │   ├── resources/
-│   │   │   ├── application.properties       # [MODIFIED] + JWT config, security
-│   │   │   ├── import.sql
-│   │   │   └── db/migration/                # Flyway migrations
-│   │   │       ├── V1__initial_schema.sql
-│   │   │       ├── V2__create_guests.sql
-│   │   │       ├── V3__create_orders.sql
-│   │   │       ├── V4__create_bills.sql
-│   │   │       ├── V5__create_payments.sql
-│   │   │       ├── V6__create_staff_accounts.sql        # [NEW]
-│   │   │       ├── V7__alter_menu_items_add_category.sql # [NEW]
-│   │   │       ├── V8__create_promotions_table.sql      # [NEW]
-│   │   │       └── V9__create_revenue_reports_table.sql # [NEW]
-│   │   │
-│   │   └── docker/
-│   │       ├── Dockerfile.jvm
-│   │       ├── Dockerfile.native
-│   │       └── docker-compose.yml
-│   │
-│   └── test/
-│       └── java/com/example/
-│           ├── auth/
-│           │   ├── AuthServiceTest.java                 # [NEW]
-│           │   └── StaffAccountRepositoryTest.java      # [NEW]
-│           ├── menu/
-│           │   └── MenuServiceTest.java                 # [ENHANCED]
-│           ├── promotion/
-│           │   └── PromotionServiceTest.java            # [NEW]
-│           ├── reports/
-│           │   └── ReportServiceTest.java               # [NEW]
-│           └── integration/
-│               └── ManagerUseCaseIT.java                # [NEW]
-│
-├── pom.xml                                  # [MODIFIED] + new dependencies
-├── README.md                                # [MODIFIED] + new features docs
-└── Document/
-    ├── 01_12_2025/
-    ├── 02_12_2025/
-    └── 06_12_2025/
-        ├── codebase_architecture.md
-        ├── api_endpoints.md
-        └── implementation_plan.md
+|
+|-- src/
+|   |-- main/
+|   |   |-- java/com/example/
+|   |   |   |
+|   |   |   |-- common/                      # Shared components
+|   |   |   |   `-- domain/
+|   |   |   |       |-- OrderStatus.java
+|   |   |   |       |-- BillStatus.java
+|   |   |   |       |-- PaymentStatus.java
+|   |   |   |       |-- PaymentMethod.java
+|   |   |   |       |-- MenuCategory.java    # [NEW] Category enum
+|   |   |   |       |-- PromotionType.java   # [NEW]
+|   |   |   |       |-- DiscountType.java    # [NEW]
+|   |   |   |       `-- ReportType.java      # [NEW]
+|   |   |   |
+|   |   |   |-- auth/                        # [NEW] Authentication module
+|   |   |   |   |-- model/
+|   |   |   |   |   `-- StaffAccount.java
+|   |   |   |   |-- repository/
+|   |   |   |   |   `-- StaffAccountRepository.java
+|   |   |   |   |-- service/
+|   |   |   |   |   `-- AuthService.java
+|   |   |   |   |-- rest/
+|   |   |   |   |   |-- AuthResource.java
+|   |   |   |   |   |-- StaffResource.java
+|   |   |   |   |   |-- LoginRequest.java
+|   |   |   |   |   |-- LoginResponse.java
+|   |   |   |   |   |-- CreateStaffRequest.java
+|   |   |   |   |   |-- UpdateStaffRequest.java
+|   |   |   |   |   |-- ChangePasswordRequest.java
+|   |   |   |   |   `-- StaffResponse.java
+|   |   |   |   `-- security/
+|   |   |   |       |-- JwtTokenProvider.java
+|   |   |   |       |-- PasswordEncoder.java
+|   |   |   |       `-- SecurityConfig.java
+|   |   |   |
+|   |   |   |-- guestsession/                # Guest session module
+|   |   |   |   |-- model/
+|   |   |   |   |   `-- GuestSession.java
+|   |   |   |   |-- repository/
+|   |   |   |   |   `-- GuestSessionRepository.java
+|   |   |   |   |-- service/
+|   |   |   |   |   `-- GuestSessionService.java
+|   |   |   |   `-- rest/
+|   |   |   |       |-- GuestSessionResource.java
+|   |   |   |       |-- CreateGuestSessionRequest.java
+|   |   |   |       `-- GuestSessionResponse.java
+|   |   |   |
+|   |   |   |-- table/                       # Table module
+|   |   |   |   |-- model/
+|   |   |   |   |   `-- Table.java
+|   |   |   |   |-- repository/
+|   |   |   |   |   `-- TableRepository.java
+|   |   |   |   |-- service/
+|   |   |   |   |   `-- TableService.java
+|   |   |   |   `-- rest/
+|   |   |   |       |-- TableResource.java
+|   |   |   |       `-- TableResponse.java
+|   |   |   |
+|   |   |   |-- menu/                        # [ENHANCED] Menu module
+|   |   |   |   |-- model/
+|   |   |   |   |   `-- MenuItem.java        # [MODIFIED] + category, description, imageUrl
+|   |   |   |   |-- repository/
+|   |   |   |   |   `-- MenuItemRepository.java
+|   |   |   |   |-- service/
+|   |   |   |   |   `-- MenuService.java     # [MODIFIED] + CRUD operations
+|   |   |   |   `-- rest/
+|   |   |   |       |-- MenuResource.java    # [MODIFIED] + Manager endpoints
+|   |   |   |       |-- MenuItemResponse.java
+|   |   |   |       |-- CreateMenuItemRequest.java   # [NEW]
+|   |   |   |       `-- UpdateMenuItemRequest.java   # [NEW]
+|   |   |   |
+|   |   |   |-- order/                       # Order module
+|   |   |   |   |-- model/
+|   |   |   |   |   `-- OrderItem.java
+|   |   |   |   |-- repository/
+|   |   |   |   |   `-- OrderItemRepository.java
+|   |   |   |   |-- service/
+|   |   |   |   |   `-- OrderService.java
+|   |   |   |   |-- logic/
+|   |   |   |   |   `-- KitchenOrderItemBroadcaster.java
+|   |   |   |   `-- rest/
+|   |   |   |       |-- OrderResource.java
+|   |   |   |       |-- CreateOrderRequest.java
+|   |   |   |       |-- UpdateOrderStatusRequest.java
+|   |   |   |       |-- OrderItemResponse.java
+|   |   |   |       |-- KitchenOrderItemEvent.java
+|   |   |   |       `-- KitchenOrderItemSseResource.java
+|   |   |   |
+|   |   |   |-- payment/                     # [ENHANCED] Payment module
+|   |   |   |   |-- model/
+|   |   |   |   |   |-- Bill.java
+|   |   |   |   |   |-- BillItem.java
+|   |   |   |   |   `-- Payment.java
+|   |   |   |   |-- repository/
+|   |   |   |   |   |-- BillRepository.java
+|   |   |   |   |   |-- BillItemRepository.java
+|   |   |   |   |   `-- PaymentRepository.java
+|   |   |   |   |-- service/
+|   |   |   |   |   `-- BillingService.java  # [MODIFIED] + enhanced features
+|   |   |   |   `-- rest/
+|   |   |   |       |-- BillResource.java    # [MODIFIED] + Manager endpoints
+|   |   |   |       |-- PaymentResource.java
+|   |   |   |       |-- CreateBillRequest.java
+|   |   |   |       |-- AddBillItemRequest.java
+|   |   |   |       |-- UpdateBillItemRequest.java    # [NEW]
+|   |   |   |       |-- ApplyDiscountRequest.java     # [NEW]
+|   |   |   |       |-- RegisterPaymentRequest.java
+|   |   |   |       |-- BillResponse.java
+|   |   |   |       `-- PaymentResponse.java
+|   |   |   |
+|   |   |   |-- promotion/                   # [NEW] Promotion module
+|   |   |   |   |-- model/
+|   |   |   |   |   `-- Promotion.java
+|   |   |   |   |-- repository/
+|   |   |   |   |   `-- PromotionRepository.java
+|   |   |   |   |-- service/
+|   |   |   |   |   `-- PromotionService.java
+|   |   |   |   `-- rest/
+|   |   |   |       |-- PromotionResource.java
+|   |   |   |       |-- CreatePromotionRequest.java
+|   |   |   |       |-- UpdatePromotionRequest.java
+|   |   |   |       `-- PromotionResponse.java
+|   |   |   |
+|   |   |   |-- reports/                     # [NEW] Reports module
+|   |   |   |   |-- model/
+|   |   |   |   |   `-- RevenueReport.java
+|   |   |   |   |-- repository/
+|   |   |   |   |   `-- RevenueReportRepository.java
+|   |   |   |   |-- service/
+|   |   |   |   |   |-- ReportService.java
+|   |   |   |   |   |-- CsvExportService.java
+|   |   |   |   |   `-- PdfExportService.java
+|   |   |   |   `-- rest/
+|   |   |   |       |-- ReportResource.java
+|   |   |   |       |-- RevenueReportResponse.java
+|   |   |   |       |-- RevenueByCategory.java
+|   |   |   |       |-- RevenueByPaymentMethod.java
+|   |   |   |       `-- TopSellingItem.java
+|   |   |   |
+|   |   |   |-- rating/                      # Rating module (future)
+|   |   |   |   `-- service/
+|   |   |   |       `-- RatingService.java
+|   |   |   |
+|   |   |   |-- exception/                   # Exception handling
+|   |   |   |   `-- GlobalExceptionMapper.java
+|   |   |   |
+|   |   |   |-- DataSeeder.java              # Initial data seeding
+|   |   |   |-- ExampleResource.java
+|   |   |   `-- StartWebSocket.java
+|   |   |
+|   |   |-- resources/
+|   |   |   |-- application.properties       # [MODIFIED] + JWT config, security
+|   |   |   |-- import.sql
+|   |   |   `-- db/migration/                # Flyway migrations
+|   |   |       |-- V1__initial_schema.sql
+|   |   |       |-- V2__create_guests.sql
+|   |   |       |-- V3__create_orders.sql
+|   |   |       |-- V4__create_bills.sql
+|   |   |       |-- V5__create_payments.sql
+|   |   |       |-- V6__create_staff_accounts.sql        # [NEW]
+|   |   |       |-- V7__alter_menu_items_add_category.sql # [NEW]
+|   |   |       |-- V8__create_promotions_table.sql      # [NEW]
+|   |   |       `-- V9__create_revenue_reports_table.sql # [NEW]
+|   |   |
+|   |   `-- docker/
+|   |       |-- Dockerfile.jvm
+|   |       |-- Dockerfile.native
+|   |       `-- docker-compose.yml
+|   |
+|   `-- test/
+|       `-- java/com/example/
+|           |-- auth/
+|           |   |-- AuthServiceTest.java                 # [NEW]
+|           |   `-- StaffAccountRepositoryTest.java      # [NEW]
+|           |-- menu/
+|           |   `-- MenuServiceTest.java                 # [ENHANCED]
+|           |-- promotion/
+|           |   `-- PromotionServiceTest.java            # [NEW]
+|           |-- reports/
+|           |   `-- ReportServiceTest.java               # [NEW]
+|           `-- integration/
+|               `-- ManagerUseCaseIT.java                # [NEW]
+|
+|-- pom.xml                                  # [MODIFIED] + new dependencies
+|-- README.md                                # [MODIFIED] + new features docs
+`-- Document/
+    |-- 01_12_2025/
+    |-- 02_12_2025/
+    `-- 06_12_2025/
+        |-- codebase_architecture.md
+        |-- api_endpoints.md
+        `-- implementation_plan.md
 ```
 
 ---
 
-## So sánh: Trước vs Sau Nâng cấp
+## Comparison: Before vs After Upgrade
 
 ### Modules
 
-| Module | Trước | Sau | Thay đổi |
-|--------|-------|-----|----------|
+| Module | Before | After | Changes |
+|--------|--------|-------|---------|
 | **common** | 4 enums | 8 enums | +4 enums (MenuCategory, PromotionType, DiscountType, ReportType) |
-| **auth** | ❌ Không có | ✅ Module mới | Authentication, Staff Management |
-| **guestsession** | ✅ Có | ✅ Có | Không đổi |
-| **table** | ✅ Có | ✅ Có | Không đổi |
-| **menu** | ✅ Cơ bản | ✅ Nâng cao | +Category, +CRUD APIs, +Description/Image |
-| **order** | ✅ Có | ✅ Có | Không đổi |
-| **payment** | ✅ Cơ bản | ✅ Nâng cao | +Edit bills, +Apply discounts |
-| **promotion** | ❌ Không có | ✅ Module mới | Promotion Management System |
-| **reports** | ❌ Không có | ✅ Module mới | Revenue Reports với Export |
-| **rating** | ⚠️ Placeholder | ⚠️ Placeholder | Không thay đổi |
+| **auth** | No | New module | Authentication, staff management |
+| **guestsession** | Yes | Yes | No change |
+| **table** | Yes | Yes | No change |
+| **menu** | Basic | Enhanced | +Category, +CRUD APIs, +Description/Image |
+| **order** | Yes | Yes | No change |
+| **payment** | Basic | Enhanced | +Edit bills, +Apply discounts |
+| **promotion** | No | New module | Promotion management system |
+| **reports** | No | New module | Revenue reports with export |
+| **rating** | Placeholder | Placeholder | No change |
 
 ### Database Tables
 
-| Table | Trước | Sau | Ghi chú |
-|-------|-------|-----|---------|
-| `tables` | ✅ | ✅ | Không đổi |
-| `guest_sessions` | ✅ | ✅ | Không đổi |
-| `menu_items` | ✅ | ✅ | Thêm columns: category, description, image_url, created_at, updated_at |
-| `order_items` | ✅ | ✅ | Không đổi |
-| `bills` | ✅ | ✅ | Không đổi |
-| `bill_items` | ✅ | ✅ | Không đổi |
-| `payments` | ✅ | ✅ | Không đổi |
-| `staff_accounts` | ❌ | ✅ | **[NEW]** Authentication & Staff Management |
-| `promotions` | ❌ | ✅ | **[NEW]** Promotion Management |
-| `revenue_reports` | ❌ | ✅ | **[NEW]** Cached Revenue Reports (optional) |
+| Table | Before | After | Notes |
+|-------|--------|-------|------|
+| `tables` | Yes | Yes | No change |
+| `guest_sessions` | Yes | Yes | No change |
+| `menu_items` | Yes | Yes | Added columns: category, description, image_url, created_at, updated_at |
+| `order_items` | Yes | Yes | No change |
+| `bills` | Yes | Yes | No change |
+| `bill_items` | Yes | Yes | No change |
+| `payments` | Yes | Yes | No change |
+| `staff_accounts` | No | Yes | **[NEW]** Authentication and staff management |
+| `promotions` | No | Yes | **[NEW]** Promotion management |
+| `revenue_reports` | No | Yes | **[NEW]** Cached revenue reports (optional) |
 
-**Tổng số bảng**: 7 → 10 (+3 bảng mới)
+**Total tables**: 7 -> 10 (+3 new tables)
 
 ### API Endpoints
 
-#### Trước nâng cấp: ~20 endpoints
+#### Before upgrade: ~20 endpoints
 - Tables: 2 endpoints
 - Guest Sessions: 3 endpoints
-- Menu: 1 endpoint (chỉ GET active)
+- Menu: 1 endpoint (GET active only)
 - Orders: 4 endpoints
 - Bills: 3 endpoints
 - Payments: 2 endpoints
 
-#### Sau nâng cấp: ~50+ endpoints
+#### After upgrade: ~50+ endpoints
 - **Authentication**: 3 endpoints
 - **Staff Management**: 6 endpoints
-- **Tables**: 2 endpoints (không đổi)
-- **Guest Sessions**: 3 endpoints (không đổi)
+- **Tables**: 2 endpoints (no change)
+- **Guest Sessions**: 3 endpoints (no change)
 - **Menu**: 8 endpoints (+7 Manager endpoints)
-- **Orders**: 4 endpoints (không đổi)
+- **Orders**: 4 endpoints (no change)
 - **Bills**: 8 endpoints (+5 Manager endpoints)
 - **Payments**: 3 endpoints (+1)
-- **Promotions**: 8 endpoints (module mới)
-- **Reports**: 7 endpoints (module mới)
+- **Promotions**: 8 endpoints (new module)
+- **Reports**: 7 endpoints (new module)
 
-**Tăng gấp 2.5 lần** số lượng endpoints
+**~2.5x increase** in endpoint count
 
 ---
 
-## Chi tiết các Module mới
+## New Module Details
 
 ### 1. Auth Module (`com.example.auth`)
 
-#### Chức năng
-- Xác thực người dùng (login/logout)
-- Quản lý tài khoản nhân viên
-- Phân quyền theo role (MANAGER, KELLNER, KUCHE)
-- JWT token generation & validation
+#### Features
+- User authentication (login/logout)
+- Staff account management
+- Role-based authorization (MANAGER, KELLNER, KUCHE)
+- JWT token generation and validation
 
-#### Component chính
+#### Main Components
 ```
 auth/
-├── model/StaffAccount.java          # Entity cho staff accounts
-├── repository/StaffAccountRepository.java
-├── service/AuthService.java         # Business logic authentication
-├── rest/
-│   ├── AuthResource.java            # Login/Logout endpoints
-│   └── StaffResource.java           # Staff CRUD endpoints
-└── security/
-    ├── JwtTokenProvider.java        # JWT utilities
-    ├── PasswordEncoder.java         # BCrypt password hashing
-    └── SecurityConfig.java          # Security configuration
+|-- model/StaffAccount.java          # Entity for staff accounts
+|-- repository/StaffAccountRepository.java
+|-- service/AuthService.java         # Authentication business logic
+|-- rest/
+|   |-- AuthResource.java            # Login/Logout endpoints
+|   `-- StaffResource.java           # Staff CRUD endpoints
+`-- security/
+    |-- JwtTokenProvider.java        # JWT utilities
+    |-- PasswordEncoder.java         # BCrypt password hashing
+    `-- SecurityConfig.java          # Security configuration
 ```
 
 #### API Endpoints
-| Method | Path | Role | Chức năng |
-|--------|------|------|-----------|
-| POST | `/api/auth/login` | Public | Đăng nhập |
-| POST | `/api/auth/logout` | Any | Đăng xuất |
-| GET | `/api/auth/me` | Any | Lấy thông tin user |
-| POST | `/api/staff` | MANAGER | Tạo staff account |
+| Method | Path | Role | Function |
+|--------|------|------|----------|
+| POST | `/api/auth/login` | Public | Login |
+| POST | `/api/auth/logout` | Any | Logout |
+| GET | `/api/auth/me` | Any | Get current user |
+| POST | `/api/staff` | MANAGER | Create staff account |
 | GET | `/api/staff` | MANAGER | List all staff |
 | GET | `/api/staff/{id}` | MANAGER | Get staff details |
 | PUT | `/api/staff/{id}` | MANAGER | Update staff |
 | DELETE | `/api/staff/{id}` | MANAGER | Deactivate staff |
-| POST | `/api/staff/{id}/change-password` | Owner/MANAGER | Đổi password |
+| POST | `/api/staff/{id}/change-password` | Owner/MANAGER | Change password |
 
 ---
 
 ### 2. Reports Module (`com.example.reports`)
 
-#### Chức năng
-- Tính toán doanh thu theo khoảng thời gian
-- Phân tích theo category, payment method
-- Export báo cáo (CSV, PDF)
+#### Features
+- Calculate revenue by time range
+- Breakdown by category and payment method
+- Report export (CSV, PDF)
 - Top selling items
 
-#### Component chính
+#### Main Components
 ```
 reports/
-├── model/RevenueReport.java         # Optional cache table
-├── repository/RevenueReportRepository.java
-├── service/
-│   ├── ReportService.java           # Core reporting logic
-│   ├── CsvExportService.java        # CSV export
-│   └── PdfExportService.java        # PDF export
-└── rest/
-    ├── ReportResource.java          # Report endpoints
-    ├── RevenueReportResponse.java   # Main report DTO
-    ├── RevenueByCategory.java       # Category breakdown
-    ├── RevenueByPaymentMethod.java  # Payment method breakdown
-    └── TopSellingItem.java          # Best sellers
+|-- model/RevenueReport.java         # Optional cache table
+|-- repository/RevenueReportRepository.java
+|-- service/
+|   |-- ReportService.java           # Core reporting logic
+|   |-- CsvExportService.java        # CSV export
+|   `-- PdfExportService.java        # PDF export
+`-- rest/
+    |-- ReportResource.java          # Report endpoints
+    |-- RevenueReportResponse.java   # Main report DTO
+    |-- RevenueByCategory.java       # Category breakdown
+    |-- RevenueByPaymentMethod.java  # Payment method breakdown
+    `-- TopSellingItem.java          # Best sellers
 ```
 
 #### API Endpoints
-| Method | Path | Role | Chức năng |
-|--------|------|------|-----------|
-| GET | `/api/reports/revenue/daily?date={date}` | MANAGER | Báo cáo ngày |
-| GET | `/api/reports/revenue/monthly?year={y}&month={m}` | MANAGER | Báo cáo tháng |
-| GET | `/api/reports/revenue/quarterly?year={y}&quarter={q}` | MANAGER | Báo cáo quý |
-| GET | `/api/reports/revenue/yearly?year={year}` | MANAGER | Báo cáo năm |
+| Method | Path | Role | Function |
+|--------|------|------|----------|
+| GET | `/api/reports/revenue/daily?date={date}` | MANAGER | Daily report |
+| GET | `/api/reports/revenue/monthly?year={y}&month={m}` | MANAGER | Monthly report |
+| GET | `/api/reports/revenue/quarterly?year={y}&quarter={q}` | MANAGER | Quarterly report |
+| GET | `/api/reports/revenue/yearly?year={year}` | MANAGER | Yearly report |
 | GET | `/api/reports/revenue/custom?start={d1}&end={d2}` | MANAGER | Custom range |
 | GET | `/api/reports/revenue/export/csv?...` | MANAGER | Export CSV |
 | GET | `/api/reports/revenue/export/pdf?...` | MANAGER | Export PDF |
@@ -378,7 +378,7 @@ reports/
   "topItems": [
     {
       "menuItemId": 1,
-      "name": "Trà đào cam sả",
+      "name": "Peach Lemongrass Tea",
       "quantitySold": 200,
       "revenue": 9000000
     }
@@ -390,35 +390,35 @@ reports/
 
 ### 3. Promotion Module (`com.example.promotion`)
 
-#### Chức năng
-- Tạo/sửa/xóa khuyến mãi
-- Nhiều loại promotion (MenuItem, Category, Time-based, Customer)
-- Discount theo % hoặc số tiền cố định
-- Tự động apply promotion khi tạo bill
+#### Features
+- Create/update/delete promotions
+- Multiple promotion types (MenuItem, Category, Time-based, Customer)
+- Percentage or fixed-amount discounts
+- Auto-apply promotions when creating bills
 
-#### Component chính
+#### Main Components
 ```
 promotion/
-├── model/Promotion.java             # Promotion entity
-├── repository/PromotionRepository.java
-├── service/PromotionService.java    # Promotion business logic
-└── rest/
-    ├── PromotionResource.java       # Promotion endpoints
-    ├── CreatePromotionRequest.java
-    ├── UpdatePromotionRequest.java
-    └── PromotionResponse.java
+|-- model/Promotion.java             # Promotion entity
+|-- repository/PromotionRepository.java
+|-- service/PromotionService.java    # Promotion business logic
+`-- rest/
+    |-- PromotionResource.java       # Promotion endpoints
+    |-- CreatePromotionRequest.java
+    |-- UpdatePromotionRequest.java
+    `-- PromotionResponse.java
 ```
 
 #### Promotion Types
-1. **MENU_ITEM**: Giảm cho món cụ thể
-2. **CATEGORY**: Giảm cho danh mục (e.g., all GETRAENKE)
-3. **TIME_BASED**: Giảm theo giờ (Happy Hour: 14:00-17:00)
-4. **CUSTOMER**: Giảm cho khách VIP (future)
+1. **MENU_ITEM**: Discount for a specific item
+2. **CATEGORY**: Discount for a category (e.g., all GETRAENKE)
+3. **TIME_BASED**: Discount by time (Happy Hour: 14:00-17:00)
+4. **CUSTOMER**: Discount for VIP customers (future)
 
 #### API Endpoints
-| Method | Path | Role | Chức năng |
-|--------|------|------|-----------|
-| POST | `/api/promotions` | MANAGER | Tạo promotion |
+| Method | Path | Role | Function |
+|--------|------|------|----------|
+| POST | `/api/promotions` | MANAGER | Create promotion |
 | GET | `/api/promotions` | MANAGER | List all promotions |
 | GET | `/api/promotions/active` | Any | List active promotions |
 | GET | `/api/promotions/{id}` | Any | Get promotion details |
@@ -452,7 +452,7 @@ promotion/
 
 ### Menu Module (Enhanced)
 
-#### MenuItem Model - Thêm fields
+#### MenuItem Model - Added fields
 ```java
 @Enumerated(EnumType.STRING)
 @Column(nullable = false)
@@ -472,23 +472,23 @@ public OffsetDateTime updatedAt;
 ```
 
 #### New Manager APIs
-| Method | Path | Role | Chức năng |
-|--------|------|------|-----------|
-| POST | `/api/menu` | MANAGER | Tạo menu item mới |
-| PUT | `/api/menu/{id}` | MANAGER | Cập nhật menu item |
-| DELETE | `/api/menu/{id}` | MANAGER | Xóa menu item |
-| POST | `/api/menu/{id}/activate` | MANAGER | Kích hoạt món |
-| POST | `/api/menu/{id}/deactivate` | MANAGER | Ngừng bán món |
-| GET | `/api/menu/all` | MANAGER | Lấy all items (kể cả inactive) |
-| GET | `/api/menu/category/{cat}` | Any | Lọc theo category |
+| Method | Path | Role | Function |
+|--------|------|------|----------|
+| POST | `/api/menu` | MANAGER | Create menu item |
+| PUT | `/api/menu/{id}` | MANAGER | Update menu item |
+| DELETE | `/api/menu/{id}` | MANAGER | Delete menu item |
+| POST | `/api/menu/{id}/activate` | MANAGER | Activate item |
+| POST | `/api/menu/{id}/deactivate` | MANAGER | Deactivate item |
+| GET | `/api/menu/all` | MANAGER | Get all items (including inactive) |
+| GET | `/api/menu/category/{cat}` | Any | Filter by category |
 
 ---
 
 ### Payment Module (Enhanced)
 
 #### New Bill Management APIs
-| Method | Path | Role | Chức năng |
-|--------|------|------|-----------|
+| Method | Path | Role | Function |
+|--------|------|------|----------|
 | GET | `/api/bills?status={}&startDate={}&endDate={}` | MANAGER/KELLNER | Filter bills |
 | PUT | `/api/bills/{id}/items/{itemId}` | MANAGER/KELLNER | Update bill item |
 | DELETE | `/api/bills/{id}/items/{itemId}` | MANAGER/KELLNER | Remove bill item |
@@ -561,7 +561,7 @@ CREATE INDEX idx_report_type_dates ON revenue_reports(type, start_date, end_date
 
 ### Modified Tables
 
-#### `menu_items` - Thêm columns
+#### `menu_items` - Added columns
 ```sql
 ALTER TABLE menu_items 
 ADD COLUMN category VARCHAR(30) NOT NULL DEFAULT 'GETRAENKE',
@@ -575,48 +575,48 @@ CREATE INDEX idx_menu_category ON menu_items(category);
 
 ---
 
-## Security & Authorization
+## Security and Authorization
 
 ### Role-Based Access Control (RBAC)
 
 #### Roles
-1. **MANAGER**: Full access - quản lý toàn bộ hệ thống
-2. **KELLNER**: Waiter - quản lý orders, bills
-3. **KUCHE**: Kitchen - chỉ xem và cập nhật order status
-4. **GUEST**: Public - tạo session, đặt món
+1. **MANAGER**: Full access - manage the whole system
+2. **KELLNER**: Waiter - manage orders and bills
+3. **KUCHE**: Kitchen - view and update order status only
+4. **GUEST**: Public - create sessions, place orders
 
 #### Access Control Matrix
 
 | Resource | GUEST | KELLNER | KUCHE | MANAGER |
 |----------|-------|---------|-------|---------|
 | **Authentication** |
-| POST /api/auth/login | ✅ | ✅ | ✅ | ✅ |
-| GET /api/auth/me | ✅ | ✅ | ✅ | ✅ |
+| POST /api/auth/login | Yes | Yes | Yes | Yes |
+| GET /api/auth/me | Yes | Yes | Yes | Yes |
 | **Staff Management** |
-| POST /api/staff | ❌ | ❌ | ❌ | ✅ |
-| GET /api/staff | ❌ | ❌ | ❌ | ✅ |
-| PUT /api/staff/{id} | ❌ | ❌ | ❌ | ✅ |
+| POST /api/staff | No | No | No | Yes |
+| GET /api/staff | No | No | No | Yes |
+| PUT /api/staff/{id} | No | No | No | Yes |
 | **Menu** |
-| GET /api/menu | ✅ | ✅ | ✅ | ✅ |
-| POST /api/menu | ❌ | ❌ | ❌ | ✅ |
-| PUT /api/menu/{id} | ❌ | ❌ | ❌ | ✅ |
-| DELETE /api/menu/{id} | ❌ | ❌ | ❌ | ✅ |
+| GET /api/menu | Yes | Yes | Yes | Yes |
+| POST /api/menu | No | No | No | Yes |
+| PUT /api/menu/{id} | No | No | No | Yes |
+| DELETE /api/menu/{id} | No | No | No | Yes |
 | **Orders** |
-| POST /api/orders | ✅ | ✅ | ❌ | ✅ |
-| GET /api/orders/kitchen | ❌ | ❌ | ✅ | ✅ |
-| PATCH /api/orders/{id}/status | ❌ | ❌ | ✅ | ✅ |
+| POST /api/orders | Yes | Yes | No | Yes |
+| GET /api/orders/kitchen | No | No | Yes | Yes |
+| PATCH /api/orders/{id}/status | No | No | Yes | Yes |
 | **Bills** |
-| POST /api/bills | ❌ | ✅ | ❌ | ✅ |
-| GET /api/bills | ❌ | ✅ | ❌ | ✅ |
-| PUT /api/bills/{id}/items/{itemId} | ❌ | ✅ | ❌ | ✅ |
+| POST /api/bills | No | Yes | No | Yes |
+| GET /api/bills | No | Yes | No | Yes |
+| PUT /api/bills/{id}/items/{itemId} | No | Yes | No | Yes |
 | **Payments** |
-| POST /api/payments | ❌ | ✅ | ❌ | ✅ |
+| POST /api/payments | No | Yes | No | Yes |
 | **Promotions** |
-| GET /api/promotions/active | ✅ | ✅ | ✅ | ✅ |
-| POST /api/promotions | ❌ | ❌ | ❌ | ✅ |
-| PUT /api/promotions/{id} | ❌ | ❌ | ❌ | ✅ |
+| GET /api/promotions/active | Yes | Yes | Yes | Yes |
+| POST /api/promotions | No | No | No | Yes |
+| PUT /api/promotions/{id} | No | No | No | Yes |
 | **Reports** |
-| GET /api/reports/revenue/* | ❌ | ❌ | ❌ | ✅ |
+| GET /api/reports/revenue/* | No | No | No | Yes |
 
 ---
 
@@ -733,7 +733,7 @@ export.max-rows=10000
 - `POST /api/menu/{id}/activate` (MANAGER)
 - `POST /api/menu/{id}/deactivate` (MANAGER)
 
-#### Orders (4)
+#### Orders (5)
 - `POST /api/orders`
 - `GET /api/orders/session/{guestSessionId}`
 - `GET /api/orders/kitchen?status={status}`
@@ -755,7 +755,7 @@ export.max-rows=10000
 - `GET /api/bills/{billId}/payments`
 - `GET /api/payments/{id}`
 
-#### Promotions (8)
+#### Promotions (9)
 - `POST /api/promotions`
 - `GET /api/promotions`
 - `GET /api/promotions/active`
@@ -780,10 +780,10 @@ export.max-rows=10000
 ## Performance Considerations
 
 ### Caching Strategy
-1. **Active Menu Items**: Cache 5 phút, invalidate khi CRUD
-2. **Active Promotions**: Cache 10 phút, invalidate khi CRUD
-3. **Revenue Reports**: Cache 1 giờ cho historical data
-4. **JWT Tokens**: In-memory cache để validate nhanh
+1. **Active Menu Items**: Cache 5 minutes, invalidate on CRUD
+2. **Active Promotions**: Cache 10 minutes, invalidate on CRUD
+3. **Revenue Reports**: Cache 1 hour for historical data
+4. **JWT Tokens**: In-memory cache for faster validation
 
 ### Database Indexes
 ```sql
@@ -824,7 +824,7 @@ CREATE INDEX idx_bill_items_menu_item ON bill_items(menu_item_id);
 - `ReportServiceTest`: Revenue calculation, date range filtering
 
 ### Integration Tests
-- `ManagerUseCaseIT`: End-to-end UC-M1 đến UC-M5
+- `ManagerUseCaseIT`: End-to-end UC-M1 to UC-M5
 - `AuthenticationIT`: Login flow, JWT validation
 - `PromotionApplicationIT`: Auto-apply promotions on bills
 
@@ -836,12 +836,12 @@ CREATE INDEX idx_bill_items_menu_item ON bill_items(menu_item_id);
 
 ---
 
-## Tổng kết
+## Summary
 
-### Số liệu thống kê
+### Metrics
 
-| Metric | Trước | Sau | Tăng |
-|--------|-------|-----|------|
+| Metric | Before | After | Increase |
+|--------|--------|-------|----------|
 | **Modules** | 7 | 10 | +43% |
 | **Database Tables** | 7 | 10 | +43% |
 | **API Endpoints** | ~20 | ~50 | +150% |
@@ -850,20 +850,20 @@ CREATE INDEX idx_bill_items_menu_item ON bill_items(menu_item_id);
 | **REST Resources** | 7 | 14 | +100% |
 
 ### Major Features Added
-✅ **Authentication & Authorization** với JWT  
-✅ **Staff Management** với role-based access control  
-✅ **Enhanced Menu Management** với categories  
-✅ **Revenue Reporting System** với export  
-✅ **Promotion Management** với flexible rules  
-✅ **Enhanced Bill Management** với discount/promotion support  
+- **Authentication and Authorization** with JWT
+- **Staff Management** with role-based access control
+- **Enhanced Menu Management** with categories
+- **Revenue Reporting System** with export
+- **Promotion Management** with flexible rules
+- **Enhanced Bill Management** with discount/promotion support
 
 ### Breaking Changes
-⚠️ Authentication required cho hầu hết endpoints  
-⚠️ Database schema changes (4 migrations)  
-⚠️ New dependencies (JWT, BCrypt, iText, Commons CSV)  
+- Authentication required for most endpoints
+- Database schema changes (4 migrations)
+- New dependencies (JWT, BCrypt, iText, Commons CSV)
 
 ---
 
-**Version**: 2.0.0 (sau nâng cấp)  
-**Ngày cập nhật**: 2025-12-06  
+**Version**: 2.0.0 (after upgrade)  
+**Last Updated**: 2025-12-06  
 **Status**: Planning/Design Phase

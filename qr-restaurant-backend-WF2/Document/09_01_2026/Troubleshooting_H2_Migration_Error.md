@@ -1,7 +1,7 @@
 # Troubleshooting: H2 Database Migration Error
-**Date:** 22.01.2026  
-**Issue:** Flyway migration V4 failed with syntax error
-**Status:** ✅ Resolved
+**Date:** 2026-01-22  
+**Issue:** Flyway migration V4 failed with syntax error  
+**Status:** Resolved
 
 ---
 
@@ -49,7 +49,7 @@ CREATE INDEX idx_menu_items_image_url ON menu_items(image_url)
 WHERE image_url IS NOT NULL;
 ```
 
-**Error:** H2 database rejected the `WHERE` clause in the `CREATE INDEX` statement.
+**Error:** H2 rejected the `WHERE` clause in the `CREATE INDEX` statement.
 
 ### 2. Why It Failed
 
@@ -59,9 +59,9 @@ WHERE image_url IS NOT NULL;
 
 | Feature | PostgreSQL | H2 | Status |
 |---------|-----------|-----|--------|
-| Basic Index | ✅ Supported | ✅ Supported | ✅ Works |
-| Partial Index (WHERE clause) | ✅ Supported | ❌ **NOT Supported** | ❌ Fails |
-| Filtered Index | ✅ Supported | ❌ NOT Supported | ❌ Fails |
+| Basic Index | Supported | Supported | Works |
+| Partial Index (WHERE clause) | Supported | NOT supported | Fails |
+| Filtered Index | Supported | NOT supported | Fails |
 
 **PostgreSQL Partial Index:**
 ```sql
@@ -72,9 +72,9 @@ WHERE column_name IS NOT NULL;
 
 **H2 Limitation:**
 ```sql
--- H2: Syntax Error!
+-- H2: Syntax Error
 CREATE INDEX idx_name ON table_name(column_name) 
-WHERE column_name IS NOT NULL;  -- ❌ WHERE clause not supported
+WHERE column_name IS NOT NULL;  -- WHERE clause not supported
 ```
 
 ### 3. Development vs Production Database
@@ -83,14 +83,14 @@ WHERE column_name IS NOT NULL;  -- ❌ WHERE clause not supported
 
 ```
 Development Environment:
-├── Database: H2 (in-memory)
-├── Purpose: Fast startup, no setup
-└── Limitations: Subset of SQL features
+|-- Database: H2 (in-memory)
+|-- Purpose: Fast startup, no setup
+`-- Limitations: Subset of SQL features
 
 Production Environment:
-├── Database: PostgreSQL (assumed)
-├── Purpose: Full-featured, production-ready
-└── Features: Supports advanced SQL (partial indexes, etc.)
+|-- Database: PostgreSQL (assumed)
+|-- Purpose: Full-featured, production-ready
+`-- Features: Supports advanced SQL (partial indexes, etc.)
 ```
 
 **Migration was written for PostgreSQL** but tested on H2.
@@ -105,7 +105,7 @@ Production Environment:
    WHERE image_url IS NOT NULL
    ```
    - Reduces index size
-   - NULL values don't need indexing
+   - NULL values do not need indexing
 
 2. **Query Performance:**
    - Queries filtering by imageUrl skip NULL rows
@@ -151,24 +151,24 @@ CREATE INDEX idx_menu_items_image_url ON menu_items(image_url);
 
 | Aspect | Before | After |
 |--------|--------|-------|
-| Index Type | Partial Index (PostgreSQL) | Full Index (H2 compatible) |
+| Index Type | Partial index (PostgreSQL) | Full index (H2 compatible) |
 | WHERE Clause | `WHERE image_url IS NOT NULL` | Removed |
 | Indexed Rows | Only non-NULL rows | All rows (including NULL) |
 | Database Support | PostgreSQL only | PostgreSQL + H2 |
 | Performance (H2) | N/A (error) | Good |
-| Performance (PostgreSQL) | Excellent | Very Good |
+| Performance (PostgreSQL) | Excellent | Very good |
 
 ### Trade-offs
 
-**What We Lost:**
-- ❌ Storage optimization (minor in development)
-- ❌ Write performance optimization (negligible in H2)
+**What we lost:**
+- No storage optimization (minor in development)
+- No write performance optimization (negligible in H2)
 
-**What We Gained:**
-- ✅ **H2 compatibility** - Development works
-- ✅ **Migration succeeds** - Application starts
-- ✅ **Still indexed** - Query performance still good
-- ✅ **Cross-database compatibility** - Works everywhere
+**What we gained:**
+- H2 compatibility - development works
+- Migration succeeds - application starts
+- Still indexed - query performance still good
+- Cross-database compatibility - works everywhere
 
 ---
 
@@ -212,12 +212,12 @@ WHERE INDEX_NAME = 'IDX_MENU_ITEMS_IMAGE_URL';
 
 ### 1. Database-Specific Features
 
-**Problem:** Writing SQL for specific database without considering development environment.
+**Problem:** Writing SQL for a specific database without considering development environment.
 
 **Lesson:** 
-- ✅ Always check development database compatibility
-- ✅ Use database-agnostic SQL when possible
-- ✅ Document database-specific features
+- Always check development database compatibility
+- Use database-agnostic SQL when possible
+- Document database-specific features
 
 ### 2. H2 vs PostgreSQL Differences
 
@@ -225,12 +225,12 @@ WHERE INDEX_NAME = 'IDX_MENU_ITEMS_IMAGE_URL';
 
 | Feature | PostgreSQL | H2 | Solution |
 |---------|-----------|-----|----------|
-| Partial Index | ✅ | ❌ | Use full index |
-| Array Types | ✅ | ❌ | Use JOINs or JSON |
-| JSONB | ✅ | Limited | Use VARCHAR |
-| Window Functions | ✅ | ✅ | Safe to use |
-| CTEs (WITH) | ✅ | ✅ | Safe to use |
-| GENERATED ALWAYS | ✅ | Limited | Check H2 version |
+| Partial Index | Supported | Not supported | Use full index |
+| Array Types | Supported | Not supported | Use JOINs or JSON |
+| JSONB | Supported | Limited | Use VARCHAR |
+| Window Functions | Supported | Supported | Safe to use |
+| CTEs (WITH) | Supported | Supported | Safe to use |
+| GENERATED ALWAYS | Supported | Limited | Check H2 version |
 
 **Best Practices:**
 1. Test migrations on development database first
@@ -318,12 +318,12 @@ Add comment in migration:
 
 **Step-by-step:**
 
-1. ✅ Write migration SQL
-2. ✅ **Test on development database (H2)**
-3. ✅ Fix any compatibility issues
-4. ✅ Commit migration file
-5. ✅ Document any special considerations
-6. ✅ (Optional) Create production-optimized version for PostgreSQL
+1. Write migration SQL
+2. Test on development database (H2)
+3. Fix any compatibility issues
+4. Commit migration file
+5. Document any special considerations
+6. Optional: Create production-optimized version for PostgreSQL
 
 ---
 
@@ -331,16 +331,16 @@ Add comment in migration:
 
 ### Development Environment (H2)
 
-**Before Fix:**
-- ❌ Application failed to start
-- ❌ Migration blocked all development
-- ❌ No workaround available
+**Before fix:**
+- Application failed to start
+- Migration blocked all development
+- No workaround available
 
-**After Fix:**
-- ✅ Application starts successfully
-- ✅ Migration runs without errors
-- ✅ imageUrl feature fully functional
-- ✅ Index created and working
+**After fix:**
+- Application starts successfully
+- Migration runs without errors
+- imageUrl feature fully functional
+- Index created and working
 
 **Performance Impact:**
 - Negligible (H2 is in-memory, dataset small in development)
@@ -350,10 +350,10 @@ Add comment in migration:
 ### Production Environment (PostgreSQL)
 
 **If deployed as-is:**
-- ✅ Migration will succeed
-- ✅ Full index created (not partial)
-- ⚠️ Slightly larger index size (includes NULL rows)
-- ⚠️ Marginally slower writes (indexes all rows)
+- Migration will succeed
+- Full index created (not partial)
+- Slightly larger index size (includes NULL rows)
+- Marginally slower writes (indexes all rows)
 
 **Performance Difference:**
 
@@ -362,12 +362,12 @@ Add comment in migration:
 | Index Size | ~80% of full | 100% | ~20% larger |
 | Query Speed | Excellent | Excellent | Negligible |
 | Write Speed | Fast | Fast | <5% slower |
-| **Recommendation** | Optimal | **Good enough** | ✅ Acceptable |
+| **Recommendation** | Optimal | Good enough | Acceptable |
 
 **Should we optimize for production?**
-- ⏱ **Later, if needed:** Can create V5 migration for PostgreSQL optimization
-- 📊 **Monitor first:** Check actual performance metrics in production
-- ⚖️ **YAGNI principle:** Don't optimize prematurely
+- Later, if needed: create V5 migration for PostgreSQL optimization
+- Monitor first: check actual performance metrics in production
+- YAGNI principle: do not optimize prematurely
 
 ---
 
@@ -382,7 +382,7 @@ Add comment in migration:
 
 **Pros:** Optimal performance for each database  
 **Cons:** Complexity, maintenance burden  
-**Decision:** ❌ Rejected
+**Decision:** Rejected
 
 ### Solution 2: Separate Migrations (Rejected)
 
@@ -393,7 +393,7 @@ Add comment in migration:
 
 **Pros:** Database-specific optimization  
 **Cons:** Version tracking confusion  
-**Decision:** ❌ Rejected
+**Decision:** Rejected
 
 ### Solution 3: Remove Index Entirely (Rejected)
 
@@ -404,9 +404,9 @@ ALTER TABLE menu_items ADD COLUMN image_url VARCHAR(500);
 
 **Pros:** Maximum compatibility  
 **Cons:** Lost performance benefits  
-**Decision:** ❌ Rejected - Index is useful
+**Decision:** Rejected - index is useful
 
-### Solution 4: Simple Full Index (✅ Chosen)
+### Solution 4: Simple Full Index (Chosen)
 
 ```sql
 -- Basic index without WHERE clause
@@ -414,16 +414,16 @@ CREATE INDEX idx_menu_items_image_url ON menu_items(image_url);
 ```
 
 **Pros:** 
-- ✅ Works on all databases
-- ✅ Simple and maintainable
-- ✅ Good performance
-- ✅ Easy to understand
+- Works on all databases
+- Simple and maintainable
+- Good performance
+- Easy to understand
 
 **Cons:**
-- ⚠️ Slightly suboptimal for PostgreSQL
-- ⚠️ Indexes NULL values unnecessarily
+- Slightly suboptimal for PostgreSQL
+- Indexes NULL values unnecessarily
 
-**Decision:** ✅ **Selected** - Best balance of compatibility and performance
+**Decision:** Selected - best balance of compatibility and performance
 
 ---
 
@@ -466,4 +466,4 @@ CREATE INDEX idx_menu_items_image_url ON menu_items(image_url);
 | **Impact** | Development unblocked, minimal performance trade-off |
 | **Prevention** | Always test migrations on development database first |
 
-**Status:** ✅ **RESOLVED** - Application now starts successfully with V4 migration.
+**Status:** RESOLVED - Application now starts successfully with V4 migration.

@@ -631,6 +631,5 @@ All changes are intended to:
 
 ---
 
-**Author:** AI Assistant  
 **Date:** 01-02.12.2025  
 **Project:** Ngon Ngon Restaurant Frontend

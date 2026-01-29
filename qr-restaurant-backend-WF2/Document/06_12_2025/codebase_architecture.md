@@ -1,40 +1,40 @@
-# Tài liệu Kiến trúc QR Restaurant Backend
+# QR Restaurant Backend Architecture Documentation
 
-## Tổng quan dự án
+## Project Overview
 
-**QR Restaurant Backend** là một ứng dụng backend cho hệ thống nhà hàng QR-based, được xây dựng bằng **Quarkus Framework** (phiên bản 3.29.2) với Java 21.
+**QR Restaurant Backend** is a backend application for a QR-based restaurant system, built with **Quarkus Framework** (version 3.29.2) and Java 21.
 
-### Mục đích chính
-- Quản lý bàn (Table Management)
-- Quản lý phiên khách (Guest Session Management)
-- Quản lý thực đơn (Menu Management)
-- Quản lý đơn hàng (Order Management)
-- Quản lý thanh toán (Payment & Billing Management)
-- Giao tiếp thời gian thực với bếp (Kitchen Real-time Communication)
+### Main Goals
+- Table management
+- Guest session management
+- Menu management
+- Order management
+- Payment and billing management
+- Real-time kitchen communication
 
 ---
 
 ## Tech Stack
 
-### Framework & Core Technologies
+### Framework and Core Technologies
 - **Quarkus 3.29.2**: Supersonic Subatomic Java Framework
 - **Java 21**: JDK version
-- **Maven**: Build tool & dependency management
+- **Maven**: Build tool and dependency management
 - **PostgreSQL**: Production database
-- **H2**: In-memory database cho development/testing
+- **H2**: In-memory database for development/testing
 
-### Dependencies chính
+### Main Dependencies
 
-#### Persistence & Database
-- `quarkus-hibernate-orm-panache`: ORM với Active Record pattern
+#### Persistence and Database
+- `quarkus-hibernate-orm-panache`: ORM with Active Record pattern
 - `quarkus-jdbc-postgresql`: PostgreSQL driver
 - `quarkus-jdbc-h2`: H2 database driver
 - `quarkus-flyway`: Database migration tool
 
-#### Web & REST
-- `quarkus-rest-jackson`: REST API với Jackson serialization
+#### Web and REST
+- `quarkus-rest-jackson`: REST API with Jackson serialization
 - `quarkus-websockets`: WebSocket support
-- `quarkus-vertx`: Reactive programming với Vert.x
+- `quarkus-vertx`: Reactive programming with Vert.x
 - `quarkus-smallrye-openapi`: OpenAPI/Swagger documentation
 - `quarkus-swagger-ui`: Swagger UI interface
 
@@ -42,7 +42,7 @@
 - `quarkus-security`: Core security features
 - `quarkus-elytron-security-properties-file`: File-based security
 
-#### Validation & Utilities
+#### Validation and Utilities
 - `quarkus-hibernate-validator`: Bean validation
 - `quarkus-arc`: CDI (Dependency Injection)
 
@@ -52,217 +52,216 @@
 
 ---
 
-## Cấu trúc thư mục dự án
+## Project Directory Structure
 
 ```
 qr-restaurant-backend-antigravity/
-│
-├── src/
-│   ├── main/
-│   │   ├── java/com/example/
-│   │   │   ├── common/               # Shared domain models & enums
-│   │   │   ├── dto/                  # Data Transfer Objects (legacy)
-│   │   │   ├── exception/            # Global exception handling
-│   │   │   ├── guestsession/         # Guest session module
-│   │   │   ├── menu/                 # Menu management module
-│   │   │   ├── order/                # Order management module
-│   │   │   ├── payment/              # Payment & billing module
-│   │   │   ├── table/                # Table management module
-│   │   │   ├── rating/               # Rating service (placeholder)
-│   │   │   ├── DataSeeder.java       # Initial data seeding
-│   │   │   ├── ExampleResource.java  # Example endpoint
-│   │   │   └── StartWebSocket.java   # WebSocket starter
-│   │   │
-│   │   ├── resources/
-│   │   │   ├── application.properties  # Configuration
-│   │   │   ├── import.sql             # SQL seed data
-│   │   │   └── db/migration/          # Flyway migrations
-│   │   │
-│   │   └── docker/                    # Docker configuration
-│   │
-│   └── test/                          # Test files
-│
-├── pom.xml                            # Maven configuration
-├── README.md                          # Project documentation
-└── Document/                          # Project documents
+|
+|-- src/
+|   |-- main/
+|   |   |-- java/com/example/
+|   |   |   |-- common/               # Shared domain models and enums
+|   |   |   |-- dto/                  # Data Transfer Objects (legacy)
+|   |   |   |-- exception/            # Global exception handling
+|   |   |   |-- guestsession/         # Guest session module
+|   |   |   |-- menu/                 # Menu management module
+|   |   |   |-- order/                # Order management module
+|   |   |   |-- payment/              # Payment and billing module
+|   |   |   |-- table/                # Table management module
+|   |   |   |-- rating/               # Rating service (placeholder)
+|   |   |   |-- DataSeeder.java       # Initial data seeding
+|   |   |   |-- ExampleResource.java  # Example endpoint
+|   |   |   |-- StartWebSocket.java   # WebSocket starter
+|   |   |
+|   |   |-- resources/
+|   |   |   |-- application.properties  # Configuration
+|   |   |   |-- import.sql             # SQL seed data
+|   |   |   `-- db/migration/          # Flyway migrations
+|   |   |
+|   |   `-- docker/                    # Docker configuration
+|   |
+|   `-- test/                          # Test files
+|
+|-- pom.xml                            # Maven configuration
+|-- README.md                          # Project documentation
+`-- Document/                          # Project documents
 ```
 
 ---
 
-## Kiến trúc phân tầng (Layered Architecture)
+## Layered Architecture
 
-Mỗi module tuân theo pattern **4-layer architecture**:
+Each module follows a **4-layer architecture**:
 
 ```
-┌─────────────────────────────┐
-│   REST Layer (rest/)        │  ← HTTP Endpoints, DTOs, Resources
-├─────────────────────────────┤
-│   Service Layer (service/)  │  ← Business Logic
-├─────────────────────────────┤
-│   Repository Layer          │  ← Data Access (Panache)
-│   (repository/)             │
-├─────────────────────────────┤
-│   Model Layer (model/)      │  ← JPA Entities
-└─────────────────────────────┘
++--------------------------------------+
+| REST Layer (rest/)                   | <- HTTP endpoints, DTOs, resources
++--------------------------------------+
+| Service Layer (service/)             | <- Business logic
++--------------------------------------+
+| Repository Layer (repository/)       | <- Data access (Panache)
++--------------------------------------+
+| Model Layer (model/)                 | <- JPA entities
++--------------------------------------+
 ```
 
-### Giải thích các tầng
+### Layer Descriptions
 
 #### 1. **Model Layer** (`model/`)
-- Định nghĩa các JPA entities
-- Extend `PanacheEntity` để có ID tự động và các phương thức CRUD cơ bản
-- Chứa các relationships (OneToMany, ManyToOne, etc.)
+- Defines JPA entities
+- Extends `PanacheEntity` to get auto ID and basic CRUD methods
+- Contains relationships (OneToMany, ManyToOne, etc.)
 
 #### 2. **Repository Layer** (`repository/`)
-- Extend `PanacheRepository<Entity>`
-- Chứa custom queries phức tạp
+- Extends `PanacheRepository<Entity>`
+- Contains complex custom queries
 - Data access abstraction
 
 #### 3. **Service Layer** (`service/`)
 - Business logic
 - Transaction management (`@Transactional`)
-- Orchestration giữa nhiều repositories
+- Orchestration across multiple repositories
 
 #### 4. **REST Layer** (`rest/`)
 - REST endpoints (`@Path`, `@GET`, `@POST`, etc.)
 - Request/Response DTOs
 - Input validation (`@Valid`)
-- HTTP status codes & error handling
+- HTTP status codes and error handling
 
 ---
 
-## Chi tiết các Module
+## Module Details
 
 ### 1. **Common Module** (`com.example.common`)
 
-Chứa các domain models và enums được share giữa các modules.
+Shared domain models and enums used across modules.
 
 #### Domain Enums
 ```
 common/domain/
-├── OrderStatus.java       # NEW, IN_PROGRESS, READY, DONE, PAID, CANCELED
-├── BillStatus.java        # OPEN, PARTIALLY_PAID, PAID, CANCELED
-├── PaymentStatus.java     # PENDING, COMPLETED, FAILED, REFUNDED
-└── PaymentMethod.java     # CASH, CARD, E_WALLET
+|-- OrderStatus.java       # NEW, IN_PROGRESS, READY, DONE, PAID, CANCELED
+|-- BillStatus.java        # OPEN, PARTIALLY_PAID, PAID, CANCELED
+|-- PaymentStatus.java     # PENDING, COMPLETED, FAILED, REFUNDED
+`-- PaymentMethod.java     # CASH, CARD, E_WALLET
 ```
 
-**OrderStatus** có phương thức `canTransitTo()` để validate state transitions:
-- `NEW` → `IN_PROGRESS` hoặc `CANCELED`
-- `IN_PROGRESS` → `READY`, `DONE`, hoặc `CANCELED`
-- `READY` → `DONE` hoặc `CANCELED`
-- `DONE` → `PAID`
+**OrderStatus** has `canTransitTo()` to validate state transitions:
+- `NEW` -> `IN_PROGRESS` or `CANCELED`
+- `IN_PROGRESS` -> `READY`, `DONE`, or `CANCELED`
+- `READY` -> `DONE` or `CANCELED`
+- `DONE` -> `PAID`
 
 ---
 
 ### 2. **Table Module** (`com.example.table`)
 
-Quản lý thông tin các bàn trong nhà hàng.
+Manages table information for the restaurant.
 
 #### Structure
 ```
 table/
-├── model/Table.java              # Entity
-├── repository/TableRepository.java
-├── service/TableService.java
-└── rest/
-    ├── TableResource.java        # REST endpoints
-    └── TableResponse.java        # DTO
+|-- model/Table.java              # Entity
+|-- repository/TableRepository.java
+|-- service/TableService.java
+`-- rest/
+    |-- TableResource.java        # REST endpoints
+    `-- TableResponse.java        # DTO
 ```
 
 #### Key Features
-- **Model**: `Table` entity với `code` (unique), `name`
+- **Model**: `Table` entity with `code` (unique) and `name`
 - **Repository**: Custom query `findByCode(String code)`
-- **Service**: Business logic cho table operations
+- **Service**: Business logic for table operations
 - **API Endpoints**:
-  - `GET /api/tables` - Lấy danh sách tất cả bàn
-  - `GET /api/tables/{code}` - Lấy thông tin bàn theo code
+  - `GET /api/tables` - Get all tables
+  - `GET /api/tables/{code}` - Get table info by code
 
 ---
 
 ### 3. **Guest Session Module** (`com.example.guestsession`)
 
-Quản lý phiên làm việc của từng khách tại bàn.
+Manages guest sessions per table.
 
 #### Structure
 ```
 guestsession/
-├── model/GuestSession.java
-├── repository/GuestSessionRepository.java
-├── service/GuestSessionService.java
-└── rest/
-    ├── GuestSessionResource.java
-    ├── CreateGuestSessionRequest.java
-    └── GuestSessionResponse.java
+|-- model/GuestSession.java
+|-- repository/GuestSessionRepository.java
+|-- service/GuestSessionService.java
+`-- rest/
+    |-- GuestSessionResource.java
+    |-- CreateGuestSessionRequest.java
+    `-- GuestSessionResponse.java
 ```
 
 #### Key Features
-- **Model**: 
-  - Mỗi guest có một session liên kết với Table
-  - Có trường `nickname` (tên hiển thị)
-  - Trường `active` (boolean) để đánh dấu session còn hoạt động
+- **Model**:
+  - Each guest has one session linked to a table
+  - `nickname` (display name)
+  - `active` (boolean) indicates whether the session is still active
   
 - **Service**:
-  - `listActiveByTableCode()`: Lấy danh sách guest đang active tại bàn
-  - `createForTable()`: Tạo session mới cho guest
-  - `close()`: Đóng session
+  - `listActiveByTableCode()`: List active guests at a table
+  - `createForTable()`: Create a new session for a guest
+  - `close()`: Close a session
 
 - **API Endpoints**:
-  - `POST /api/guest-sessions` - Tạo session mới
-  - `GET /api/guest-sessions/table/{code}` - Lấy sessions theo bàn
-  - `POST /api/guest-sessions/{id}/close` - Đóng session
+  - `POST /api/guest-sessions` - Create new session
+  - `GET /api/guest-sessions/table/{code}` - Get sessions by table
+  - `POST /api/guest-sessions/{id}/close` - Close session
 
 ---
 
 ### 4. **Menu Module** (`com.example.menu`)
 
-Quản lý thực đơn (menu items).
+Manages menu items.
 
 #### Structure
 ```
 menu/
-├── model/MenuItem.java
-├── repository/MenuItemRepository.java
-├── service/MenuService.java
-└── rest/
-    ├── MenuResource.java
-    └── MenuItemResponse.java
+|-- model/MenuItem.java
+|-- repository/MenuItemRepository.java
+|-- service/MenuService.java
+`-- rest/
+    |-- MenuResource.java
+    `-- MenuItemResponse.java
 ```
 
 #### Key Features
 - **Model**:
-  - `name`: Tên món ăn
-  - `price`: Giá (BigDecimal)
-  - `active`: Trạng thái còn phục vụ hay không
+  - `name`: Item name
+  - `price`: Price (BigDecimal)
+  - `active`: Whether the item is available
 
 - **Repository**:
-  - `listActive()`: Lấy danh sách món còn active
+  - `listActive()`: List active items
 
 - **Service**:
-  - `listActive()`: Business logic để lấy menu
+  - `listActive()`: Business logic for menu listing
 
 - **API Endpoints**:
-  - `GET /api/menu` - Lấy danh sách menu items đang active
+  - `GET /api/menu` - Get active menu items
 
 ---
 
 ### 5. **Order Module** (`com.example.order`)
 
-Module phức tạp nhất, quản lý đơn hàng và giao tiếp với bếp.
+Most complex module: order management and kitchen communication.
 
 #### Structure
 ```
 order/
-├── model/OrderItem.java
-├── repository/OrderItemRepository.java
-├── service/OrderService.java
-├── logic/KitchenOrderItemBroadcaster.java  # Real-time broadcasting
-└── rest/
-    ├── OrderResource.java
-    ├── CreateOrderRequest.java
-    ├── UpdateOrderStatusRequest.java
-    ├── OrderItemResponse.java
-    ├── KitchenOrderItemEvent.java          # SSE event DTO
-    └── KitchenOrderItemSseResource.java    # SSE endpoint
+|-- model/OrderItem.java
+|-- repository/OrderItemRepository.java
+|-- service/OrderService.java
+|-- logic/KitchenOrderItemBroadcaster.java  # Real-time broadcasting
+`-- rest/
+    |-- OrderResource.java
+    |-- CreateOrderRequest.java
+    |-- UpdateOrderStatusRequest.java
+    |-- OrderItemResponse.java
+    |-- KitchenOrderItemEvent.java          # SSE event DTO
+    `-- KitchenOrderItemSseResource.java    # SSE endpoint
 ```
 
 #### Key Features
@@ -279,55 +278,55 @@ order/
 ```
 
 ##### Service: OrderService
-**Phương thức chính**:
-1. `placeOrders()`: Tạo nhiều order items cùng lúc
+**Main methods**:
+1. `placeOrders()`: Create multiple order items at once
    - Validate guest session
    - Validate menu items
    - Persist orders
-   - Broadcast events đến bếp qua SSE
+   - Broadcast events to kitchen via SSE
    
-2. `listBySession()`: Lấy orders của một guest session
-3. `listForKitchen()`: Lấy orders theo status (cho màn hình bếp)
-4. `updateStatus()`: Cập nhật trạng thái order
-   - Validate state transition qua `OrderStatus.canTransitTo()`
+2. `listBySession()`: Get orders for a guest session
+3. `listForKitchen()`: Get orders by status (kitchen screen)
+4. `updateStatus()`: Update order status
+   - Validate state transition using `OrderStatus.canTransitTo()`
    - Broadcast event
 
 ##### Real-time Communication: KitchenOrderItemBroadcaster
-- Sử dụng **Mutiny BroadcastProcessor**
-- Publish events khi có order mới hoặc status thay đổi
-- Stream events đến các clients qua SSE
+- Uses **Mutiny BroadcastProcessor**
+- Publishes events when new orders arrive or status changes
+- Streams events to clients via SSE
 
 ##### API Endpoints
-- `POST /api/orders` - Tạo đơn hàng mới
-- `GET /api/orders/session/{guestSessionId}` - Lấy orders theo session
-- `GET /api/orders/kitchen?status=NEW` - Lấy orders cho bếp
-- `PATCH /api/orders/{id}/status` - Cập nhật trạng thái order
-- `GET /api/orders/kitchen/stream` - **SSE endpoint** cho real-time updates
+- `POST /api/orders` - Create new order
+- `GET /api/orders/session/{guestSessionId}` - Get orders by session
+- `GET /api/orders/kitchen?status=NEW` - Get kitchen orders
+- `PATCH /api/orders/{id}/status` - Update order status
+- `GET /api/orders/kitchen/stream` - **SSE endpoint** for real-time updates
 
 ---
 
 ### 6. **Payment Module** (`com.example.payment`)
 
-Quản lý billing và payment.
+Manages billing and payments.
 
 #### Structure
 ```
 payment/
-├── model/
-│   ├── Bill.java
-│   ├── BillItem.java
-│   └── Payment.java
-├── repository/
-│   ├── BillRepository.java
-│   ├── BillItemRepository.java
-│   └── PaymentRepository.java
-├── service/BillingService.java
-└── rest/
-    ├── BillResource.java
-    ├── PaymentResource.java
-    ├── CreateBillRequest.java
-    ├── AddBillItemRequest.java
-    └── RegisterPaymentRequest.java
+|-- model/
+|   |-- Bill.java
+|   |-- BillItem.java
+|   `-- Payment.java
+|-- repository/
+|   |-- BillRepository.java
+|   |-- BillItemRepository.java
+|   `-- PaymentRepository.java
+|-- service/BillingService.java
+`-- rest/
+    |-- BillResource.java
+    |-- PaymentResource.java
+    |-- CreateBillRequest.java
+    |-- AddBillItemRequest.java
+    `-- RegisterPaymentRequest.java
 ```
 
 #### Key Features
@@ -337,7 +336,7 @@ payment/
 **Bill**:
 ```java
 - table: ManyToOne (required)
-- guestSession: ManyToOne (optional, null = bill cho cả bàn)
+- guestSession: ManyToOne (optional, null = bill for entire table)
 - status: BillStatus
 - subtotal, discountAmount, totalAmount: BigDecimal
 - currency: String (default "EUR")
@@ -368,49 +367,49 @@ payment/
 
 ##### Service: BillingService
 
-**Phương thức chính**:
+**Main methods**:
 
 1. `createBill(tableId, guestSessionId, note)`:
-   - Nếu `guestSessionId == null`: Tạo bill cho cả bàn
-   - Nếu `guestSessionId != null`: Tạo bill cho một guest
-   - Tự động convert tất cả `OrderItem` thành `BillItem`
-   - Tính toán `subtotal` và `totalAmount`
+   - If `guestSessionId == null`: create bill for the whole table
+   - If `guestSessionId != null`: create bill for a specific guest
+   - Automatically convert all `OrderItem` into `BillItem`
+   - Calculate `subtotal` and `totalAmount`
 
-2. `addItemToBill()`: Thêm item vào bill đã tồn tại
+2. `addItemToBill()`: Add item to existing bill
 
 3. `registerPayment()`:
-   - Tạo payment record
-   - Cập nhật status của bill (OPEN → PARTIALLY_PAID → PAID)
-   - Auto-close bill nếu đã thanh toán đủ
+   - Create payment record
+   - Update bill status (OPEN -> PARTIALLY_PAID -> PAID)
+   - Auto-close bill if fully paid
 
-4. `closeBill()`: Đóng bill
+4. `closeBill()`: Close bill
 
 5. **Private methods**:
-   - `recalcBillTotals()`: Tính lại tổng tiền từ database
-   - `updateBillStatusFromPayments()`: Update bill status dựa trên tổng payments
+   - `recalcBillTotals()`: Recalculate totals from database
+   - `updateBillStatusFromPayments()`: Update bill status based on payments
 
 ##### API Endpoints
 
 **Bill**:
-- `POST /api/bills` - Tạo bill mới
-- `GET /api/bills/{id}` - Lấy thông tin bill
-- `POST /api/bills/{id}/items` - Thêm item vào bill
+- `POST /api/bills` - Create new bill
+- `GET /api/bills/{id}` - Get bill info
+- `POST /api/bills/{id}/items` - Add item to bill
 
 **Payment**:
-- `POST /api/payments` - Đăng ký payment mới
-- `GET /api/bills/{billId}/payments` - Lấy payments của bill
+- `POST /api/payments` - Register new payment
+- `GET /api/bills/{billId}/payments` - Get payments for a bill
 
 ---
 
 ### 7. **Rating Module** (`com.example.rating`)
 
-Module placeholder cho tính năng đánh giá (chưa implement đầy đủ).
+Placeholder module for ratings (not fully implemented).
 
 ---
 
-## Data Flow & Interaction Patterns
+## Data Flow and Interaction Patterns
 
-### 1. Luồng đặt món (Order Flow)
+### 1. Order Flow
 
 ```mermaid
 sequenceDiagram
@@ -440,7 +439,7 @@ sequenceDiagram
     OrderResource-->>Client: 201 CREATED + OrderItemResponse[]
 ```
 
-### 2. Luồng cập nhật trạng thái order (Kitchen Update Flow)
+### 2. Kitchen Update Flow (Order Status)
 
 ```mermaid
 sequenceDiagram
@@ -465,7 +464,7 @@ sequenceDiagram
     OrderResource-->>Kitchen: 200 OK + OrderItemResponse
 ```
 
-### 3. Luồng thanh toán (Payment Flow)
+### 3. Payment Flow
 
 ```mermaid
 sequenceDiagram
@@ -495,14 +494,14 @@ sequenceDiagram
     Client->>BillResource: POST /api/payments
     BillResource->>BillingService: registerPayment(...)
     BillingService->>BillingService: updateBillStatusFromPayments()
-    Note over BillingService: Auto-update: OPEN → PARTIALLY_PAID → PAID
+    Note over BillingService: Auto-update: OPEN -> PARTIALLY_PAID -> PAID
 ```
 
 ---
 
-## WebSocket & SSE Implementation
+## WebSocket and SSE Implementation
 
-### Server-Sent Events (SSE) cho Kitchen
+### Server-Sent Events (SSE) for Kitchen
 
 **File**: `KitchenOrderItemSseResource.java`
 
@@ -516,13 +515,13 @@ public Multi<KitchenOrderItemEvent> streamKitchen() {
 ```
 
 **Broadcasting Logic**: `KitchenOrderItemBroadcaster.java`
-- Sử dụng `BroadcastProcessor<KitchenOrderItemEvent>` từ Mutiny
-- `publish()`: Gửi event đến tất cả subscribers
-- `stream()`: Trả về `Multi<Event>` để SSE subscribe
+- Uses `BroadcastProcessor<KitchenOrderItemEvent>` from Mutiny
+- `publish()`: Send event to all subscribers
+- `stream()`: Returns `Multi<Event>` for SSE subscribe
 
 **Event Types**:
-- `NEW_ITEM`: Khi có order mới
-- `STATUS_CHANGED`: Khi status của order thay đổi
+- `NEW_ITEM`: When a new order arrives
+- `STATUS_CHANGED`: When order status changes
 
 **Event Payload**: `KitchenOrderItemEvent`
 ```java
@@ -629,21 +628,21 @@ File: `src/main/resources/application.properties`
 
 **File**: `DataSeeder.java`
 
-Tự động chạy khi app start (`@Observes StartupEvent`):
-- Tạo 2 bàn mẫu (T1, T2)
-- Tạo 4 menu items mẫu:
-  - Trà đào cam sả (45.000 VND)
-  - Cà phê sữa đá (30.000 VND)
-  - Macha Latte (50.000 VND)
-  - Trà sữa trân châu đường đen (55.000 VND)
+Runs automatically at app start (`@Observes StartupEvent`):
+- Create 2 sample tables (T1, T2)
+- Create 4 sample menu items:
+  - Peach Lemongrass Tea (45,000 VND)
+  - Iced Milk Coffee (30,000 VND)
+  - Matcha Latte (50,000 VND)
+  - Brown Sugar Bubble Milk Tea (55,000 VND)
 
 ---
 
 ## Security
 
-- File-based security với `quarkus-elytron-security-properties-file`
-- Configuration trong `application.properties`
-- Ready for role-based access control (RBAC) cho Manager/Kitchen/Guest
+- File-based security with `quarkus-elytron-security-properties-file`
+- Configuration in `application.properties`
+- Ready for role-based access control (RBAC) for Manager/Kitchen/Guest
 
 ---
 
@@ -651,9 +650,9 @@ Tự động chạy khi app start (`@Observes StartupEvent`):
 
 ### Swagger UI
 
-Truy cập: `http://localhost:8080/q/swagger-ui/`
+Access: `http://localhost:8080/q/swagger-ui/`
 
-Tự động generate từ OpenAPI annotations.
+Auto-generated from OpenAPI annotations.
 
 ### Dev UI
 
@@ -665,11 +664,11 @@ Quarkus Dev UI: `http://localhost:8080/q/dev/`
 
 - **Framework**: JUnit 5
 - **REST Testing**: REST Assured
-- Test files trong `src/test/`
+- Test files in `src/test/`
 
 ---
 
-## Deployment & Running
+## Deployment and Running
 
 ### Development Mode
 ```bash
@@ -687,14 +686,14 @@ java -jar target/quarkus-app/quarkus-run.jar
 ```
 
 ### Docker
-Docker configuration trong `src/main/docker/`
+Docker configuration in `src/main/docker/`
 
 ---
 
-## Patterns & Best Practices
+## Patterns and Best Practices
 
 ### 1. **Active Record Pattern**
-- Tất cả entities extend `PanacheEntity`
+- All entities extend `PanacheEntity`
 - Built-in CRUD methods: `persist()`, `findById()`, `listAll()`, etc.
 
 ### 2. **Repository Pattern**
@@ -707,13 +706,13 @@ Docker configuration trong `src/main/docker/`
 - Orchestration layer
 
 ### 4. **DTO Pattern**
-- Request DTOs cho input validation
-- Response DTOs cho API responses
+- Request DTOs for input validation
+- Response DTOs for API responses
 - Separation of concerns
 
 ### 5. **Event-Driven Architecture**
-- Real-time broadcasting với Mutiny
-- SSE cho kitchen updates
+- Real-time broadcasting with Mutiny
+- SSE for kitchen updates
 - Decoupled components
 
 ### 6. **State Machine Pattern**
@@ -722,26 +721,26 @@ Docker configuration trong `src/main/docker/`
 
 ---
 
-## Tổng kết
+## Summary
 
 ### Strengths
-✅ Modular architecture rõ ràng  
-✅ Layered design dễ maintain  
-✅ Real-time communication với SSE  
-✅ Strong typing với enums  
-✅ Transaction management tốt  
-✅ Validation & error handling chuẩn  
+- Clear modular architecture
+- Maintainable layered design
+- Real-time communication with SSE
+- Strong typing with enums
+- Solid transaction management
+- Standard validation and error handling
 
 ### Areas for Enhancement
-⚠️ Rating module chưa hoàn thiện  
-⚠️ Manager features chưa implement  
-⚠️ Cần thêm unit tests  
-⚠️ Có thể optimize queries (N+1 problem)  
-⚠️ Security chưa được configure đầy đủ  
+- Rating module not complete
+- Manager features not implemented
+- More unit tests needed
+- Potential query optimization (N+1 problem)
+- Security not fully configured
 
 ---
 
 **Version**: 1.0-SNAPSHOT  
-**Ngày cập nhật**: 2025-12-06  
+**Last Updated**: 2025-12-06  
 **Framework**: Quarkus 3.29.2  
 **Java Version**: 21

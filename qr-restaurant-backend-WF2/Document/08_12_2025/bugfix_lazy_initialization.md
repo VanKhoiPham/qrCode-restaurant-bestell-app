@@ -1,7 +1,7 @@
 # Bug Fix: Lazy Initialization Exception in Bill Endpoints
 
 **Date:** 2025-12-08  
-**Issue:** LazyInitializationException when accessing Bill.items collection
+**Issue:** LazyInitializationException when accessing the Bill.items collection
 
 ## Problem
 
@@ -97,15 +97,15 @@ public Bill closeBill(@PathParam("id") Long billId) {
 - Jackson can then safely serialize it outside the transaction
 
 **Alternative Solutions Considered:**
-1. ❌ Change to EAGER fetching globally - causes N+1 query problems
-2. ❌ Use DTOs - more code, better long-term solution
-3. ✅ Explicit initialization within transaction - quick fix, works immediately
+1. No - Change to EAGER fetching globally (causes N+1 query problems)
+2. No - Use DTOs (more code, better long-term solution)
+3. Yes - Explicit initialization within transaction (quick fix, works immediately)
 
 ## Result
 
-✅ All Bill endpoints now work correctly  
-✅ No more LazyInitializationException  
-✅ Full bill data (including items and payments) returned in responses
+Yes - All Bill endpoints now work correctly  
+Yes - No more LazyInitializationException  
+Yes - Full bill data (including items and payments) returned in responses
 
 ## Future Improvements
 

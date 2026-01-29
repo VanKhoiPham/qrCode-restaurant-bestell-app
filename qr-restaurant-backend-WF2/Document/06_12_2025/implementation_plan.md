@@ -1,8 +1,8 @@
-# Lộ trình nâng cấp Backend - Manager Features
+# Backend Upgrade Roadmap - Manager Features
 
-## Tổng quan
+## Overview
 
-Nâng cấp backend để hỗ trợ đầy đủ các chức năng quản lý dành cho Manager, bao gồm quản lý menu, nhân viên, báo cáo doanh thu, quản lý bill/payment và khuyến mãi.
+Upgrade the backend to fully support manager features, including menu management, staff management, revenue reports, bill/payment management, and promotions.
 
 ---
 
@@ -10,22 +10,22 @@ Nâng cấp backend để hỗ trợ đầy đủ các chức năng quản lý d
 
 > [!IMPORTANT]
 > **Breaking Changes**
-> - Thêm authentication & authorization system với roles (MANAGER, KELLNER, KUCHE, GUEST)
-> - Thay đổi cấu trúc security - tất cả endpoints sẽ yêu cầu authentication trừ guest endpoints
-> - Database migration sẽ tạo thêm nhiều bảng mới (staff, categories, promotions, reports)
+> - Add authentication and authorization with roles (MANAGER, KELLNER, KUCHE, GUEST)
+> - Change the security structure - all endpoints will require authentication except guest endpoints
+> - Database migration will add multiple new tables (staff, categories, promotions, reports)
 
 > [!WARNING]
 > **Design Decisions**
-> - **Revenue Reports**: Sẽ tính toán real-time từ database hoặc dùng materialized views/cache?
-> - **Promotion System**: Apply tự động khi tạo bill hoặc manual?
-> - **Staff Password**: Hash với BCrypt hay Argon2?
-> - **Export Reports**: Cần support CSV/PDF hay chỉ JSON?
+> - **Revenue Reports**: Calculate real-time from database or use materialized views/cache?
+> - **Promotion System**: Apply automatically when creating a bill or manually?
+> - **Staff Password**: Hash with BCrypt or Argon2?
+> - **Export Reports**: Support CSV/PDF or JSON only?
 
 > [!CAUTION]
 > **Scope & Timeline**
-> - Implementation đầy đủ 5 use cases sẽ mất khoảng 3-4 tuần
-> - Có thể implement theo từng phase không?
-> - Database migration cần tested kỹ trước khi deploy production
+> - Full implementation of 5 use cases will take about 3-4 weeks
+> - Can it be implemented in phases?
+> - Database migration must be thoroughly tested before production deployment
 
 ---
 
@@ -72,32 +72,32 @@ public class StaffAccount extends PanacheEntity {
 ###### [NEW] [StaffRole.java](file:///c:/Users/Khoip/OneDrive%20-%20dau/Dokumente/AI/6Semester/qr-restaurant-backend-antigravity/src/main/java/com/example/auth/domain/StaffRole.java)
 ```java
 public enum StaffRole {
-    MANAGER,   // Toàn quyền
-    KELLNER,   // Waiter - quản lý orders, tables
-    KUCHE      // Kitchen - chỉ xem và update order status
+    MANAGER,   // Full access
+    KELLNER,   // Waiter - manage orders, tables
+    KUCHE      // Kitchen - view and update order status only
 }
 ```
 
 ###### [NEW] [AuthService.java](file:///c:/Users/Khoip/OneDrive%20-%20dau/Dokumente/AI/6Semester/qr-restaurant-backend-antigravity/src/main/java/com/example/auth/service/AuthService.java)
 - `login(username, password)`: Authentication
-- `createStaffAccount()`: Tạo tài khoản mới (chỉ MANAGER)
-- `updateStaffAccount()`: Cập nhật thông tin
-- `deactivateStaff()`: Khóa tài khoản
-- `changePassword()`: Đổi mật khẩu
+- `createStaffAccount()`: Create new account (MANAGER only)
+- `updateStaffAccount()`: Update details
+- `deactivateStaff()`: Deactivate account
+- `changePassword()`: Change password
 
 ###### [NEW] [AuthResource.java](file:///c:/Users/Khoip/OneDrive%20-%20dau/Dokumente/AI/6Semester/qr-restaurant-backend-antigravity/src/main/java/com/example/auth/rest/AuthResource.java)
 **API Endpoints**:
-- `POST /api/auth/login` - Đăng nhập
-- `POST /api/auth/logout` - Đăng xuất
-- `GET /api/auth/me` - Lấy thông tin user hiện tại
-- `POST /api/staff` - Tạo staff account (MANAGER only)
+- `POST /api/auth/login` - Login
+- `POST /api/auth/logout` - Logout
+- `GET /api/auth/me` - Get current user info
+- `POST /api/staff` - Create staff account (MANAGER only)
 - `GET /api/staff` - List all staff (MANAGER only)
 - `GET /api/staff/{id}` - Get staff details
 - `PUT /api/staff/{id}` - Update staff (MANAGER only)
 - `DELETE /api/staff/{id}` - Deactivate staff (MANAGER only)
 - `POST /api/staff/{id}/change-password` - Change password
 
-**Dependencies cần thêm**:
+**Dependencies to add**:
 ```xml
 <dependency>
     <groupId>io.quarkus</groupId>
@@ -123,15 +123,15 @@ public enum StaffRole {
 ##### [NEW] [MenuCategory.java](file:///c:/Users/Khoip/OneDrive%20-%20dau/Dokumente/AI/6Semester/qr-restaurant-backend-antigravity/src/main/java/com/example/menu/model/MenuCategory.java)
 ```java
 public enum MenuCategory {
-    SPEZIAL,      // Món đặc biệt
-    GETRAENKE,    // Đồ uống
-    VORSPEISEN,   // Món khai vị
-    HAUPTGERICHT  // Món chính
+    SPEZIAL,      // Special items
+    GETRAENKE,    // Drinks
+    VORSPEISEN,   // Appetizers
+    HAUPTGERICHT  // Main dishes
 }
 ```
 
 ##### [MODIFY] [MenuItem.java](file:///c:/Users/Khoip/OneDrive%20-%20dau/Dokumente/AI/6Semester/qr-restaurant-backend-antigravity/src/main/java/com/example/menu/model/MenuItem.java)
-Thêm fields:
+Add fields:
 ```java
 @Enumerated(EnumType.STRING)
 @Column(nullable = false)
@@ -151,7 +151,7 @@ public OffsetDateTime updatedAt;
 ```
 
 ##### [MODIFY] [MenuService.java](file:///c:/Users/Khoip/OneDrive%20-%20dau/Dokumente/AI/6Semester/qr-restaurant-backend-antigravity/src/main/java/com/example/menu/service/MenuService.java)
-Thêm methods:
+Add methods:
 ```java
 @Transactional
 public MenuItem createMenuItem(String name, BigDecimal price, 
@@ -171,11 +171,11 @@ public void deactivateMenuItem(Long id);
 
 public List<MenuItem> listByCategory(MenuCategory category);
 
-public List<MenuItem> listAll(); // Bao gồm cả inactive (cho Manager)
+public List<MenuItem> listAll(); // Includes inactive items (for Manager)
 ```
 
 ##### [MODIFY] [MenuResource.java](file:///c:/Users/Khoip/OneDrive%20-%20dau/Dokumente/AI/6Semester/qr-restaurant-backend-antigravity/src/main/java/com/example/menu/rest/MenuResource.java)
-Thêm endpoints:
+Add endpoints:
 ```java
 @POST
 @RolesAllowed("MANAGER")
@@ -222,7 +222,7 @@ public List<MenuItemResponse> listByCategory(@PathParam("category") MenuCategory
 
 ###### [NEW] [RevenueReport.java](file:///c:/Users/Khoip/OneDrive%20-%20dau/Dokumente/AI/6Semester/qr-restaurant-backend-antigravity/src/main/java/com/example/reports/model/RevenueReport.java)
 ```java
-// Optional: Cache/materialized view cho performance
+// Optional: Cache/materialized view for performance
 @Entity
 @Table(name = "revenue_reports")
 public class RevenueReport extends PanacheEntity {
@@ -301,7 +301,7 @@ public byte[] exportReportToPdf(RevenueReportResponse report);
 - `GET /api/reports/revenue/export/csv?start={date}&end={date}` - Export CSV
 - `GET /api/reports/revenue/export/pdf?start={date}&end={date}` - Export PDF
 
-**Dependencies cần thêm** (cho PDF export):
+**Dependencies to add** (for PDF export):
 ```xml
 <dependency>
     <groupId>com.itextpdf</groupId>
@@ -315,7 +315,7 @@ public byte[] exportReportToPdf(RevenueReportResponse report);
 ### Phase 4: Bill & Payment Management Enhancement (UC-M4)
 
 ##### [MODIFY] [BillingService.java](file:///c:/Users/Khoip/OneDrive%20-%20dau/Dokumente/AI/6Semester/qr-restaurant-backend-antigravity/src/main/java/com/example/payment/service/BillingService.java)
-Thêm methods:
+Add methods:
 ```java
 @Transactional
 public BillItem updateBillItem(Long billItemId, int quantity);
@@ -335,7 +335,7 @@ public List<Bill> listBillsByDateRange(LocalDate start, LocalDate end);
 ```
 
 ##### [MODIFY] [BillResource.java](file:///c:/Users/Khoip/OneDrive%20-%20dau/Dokumente/AI/6Semester/qr-restaurant-backend-antigravity/src/main/java/com/example/payment/rest/BillResource.java)
-Thêm endpoints:
+Add endpoints:
 ```java
 @GET
 @RolesAllowed({"MANAGER", "KELLNER"})
@@ -399,7 +399,7 @@ public class Promotion extends PanacheEntity {
     @Column(nullable = false, precision = 10, scale = 2)
     public BigDecimal discountValue;
     
-    // Điều kiện áp dụng
+    // Eligibility conditions
     @ManyToOne
     @JoinColumn(name = "menu_item_id")
     public MenuItem applicableMenuItem; // null = apply all
@@ -409,10 +409,10 @@ public class Promotion extends PanacheEntity {
     public MenuCategory applicableCategory; // null = apply all
     
     @Column
-    public LocalTime startTime; // Giờ bắt đầu (cho time-based)
+    public LocalTime startTime; // Start time (for time-based)
     
     @Column
-    public LocalTime endTime; // Giờ kết thúc
+    public LocalTime endTime; // End time
     
     @Column(nullable = false)
     public LocalDate validFrom;
@@ -421,7 +421,7 @@ public class Promotion extends PanacheEntity {
     public LocalDate validUntil;
     
     @Column
-    public BigDecimal minOrderAmount; // Số tiền tối thiểu để apply
+    public BigDecimal minOrderAmount; // Minimum amount to apply
     
     @Column(nullable = false)
     public boolean active = true;
@@ -434,18 +434,18 @@ public class Promotion extends PanacheEntity {
 ###### [NEW] [PromotionType.java](file:///c:/Users/Khoip/OneDrive%20-%20dau/Dokumente/AI/6Semester/qr-restaurant-backend-antigravity/src/main/java/com/example/promotion/domain/PromotionType.java)
 ```java
 public enum PromotionType {
-    MENU_ITEM,     // Áp dụng cho món cụ thể
-    CATEGORY,      // Áp dụng cho danh mục
-    TIME_BASED,    // Áp dụng theo giờ (happy hour)
-    CUSTOMER       // Áp dụng cho khách hàng cụ thể (VIP)
+    MENU_ITEM,     // Applies to a specific item
+    CATEGORY,      // Applies to a category
+    TIME_BASED,    // Applies by time (happy hour)
+    CUSTOMER       // Applies to specific customers (VIP)
 }
 ```
 
 ###### [NEW] [DiscountType.java](file:///c:/Users/Khoip/OneDrive%20-%20dau/Dokumente/AI/6Semester/qr-restaurant-backend-antigravity/src/main/java/com/example/promotion/domain/DiscountType.java)
 ```java
 public enum DiscountType {
-    PERCENTAGE,    // Giảm theo %
-    FIXED_AMOUNT   // Giảm cố định
+    PERCENTAGE,    // Percentage discount
+    FIXED_AMOUNT   // Fixed amount discount
 }
 ```
 
@@ -469,16 +469,16 @@ public void deactivatePromotion(Long id);
 public List<Promotion> listActivePromotions();
 public List<Promotion> listAllPromotions();
 
-// Tìm promotions có thể áp dụng cho bill
+// Find promotions applicable to a bill
 public List<Promotion> findApplicablePromotions(Bill bill);
 
-// Tính toán discount amount
+// Calculate discount amount
 public BigDecimal calculateDiscount(Promotion promotion, Bill bill);
 ```
 
 ###### [NEW] [PromotionResource.java](file:///c:/Users/Khoip/OneDrive%20-%20dau/Dokumente/AI/6Semester/qr-restaurant-backend-antigravity/src/main/java/com/example/promotion/rest/PromotionResource.java)
 **API Endpoints**:
-- `POST /api/promotions` - Tạo promotion (MANAGER only)
+- `POST /api/promotions` - Create promotion (MANAGER only)
 - `GET /api/promotions` - List all promotions
 - `GET /api/promotions/active` - List active promotions
 - `GET /api/promotions/{id}` - Get promotion details
@@ -516,8 +516,8 @@ mvn test -Dtest=PromotionServiceTest
 mvn verify -Dtest=ManagerUseCaseIT
 ```
 
-#### API Testing với REST Assured
-- Test tất cả endpoints mới
+#### API Testing with REST Assured
+- Test all new endpoints
 - Test authorization (@RolesAllowed)
 - Test validation
 - Test error handling
@@ -525,42 +525,42 @@ mvn verify -Dtest=ManagerUseCaseIT
 ### Manual Verification
 
 #### Phase 1: Auth Testing
-1. Tạo staff account với role MANAGER
-2. Login và verify JWT token
-3. Test access control với các roles khác nhau
+1. Create a staff account with role MANAGER
+2. Login and verify JWT token
+3. Test access control with different roles
 4. Test password change flow
 
 #### Phase 2: Menu Management
 1. MANAGER login
-2. Tạo MenuItem với đầy đủ thông tin (category, description, image)
+2. Create MenuItem with full info (category, description, image)
 3. Update MenuItem
 4. Deactivate/Activate MenuItem
 5. Delete MenuItem
-6. Verify Guest vẫn chỉ thấy active items
+6. Verify Guest can only see active items
 
 #### Phase 3: Revenue Reports
-1. Tạo test data: bills với payments trong nhiều ngày/tháng khác nhau
+1. Create test data: bills with payments across different days/months
 2. Generate daily report
 3. Generate monthly report
 4. Generate quarterly report
 5. Test export CSV
 6. Test export PDF
-7. Verify tính toán đúng (revenue, by category, by payment method)
+7. Verify correct calculations (revenue, by category, by payment method)
 
 #### Phase 4: Bill Management
-1. Manager mở bill
-2. Thêm/sửa/xóa items trong bill
+1. Manager opens a bill
+2. Add/update/remove items in bill
 3. Apply manual discount
 4. Apply promotion
-5. Verify recalculation đúng
+5. Verify correct recalculation
 
 #### Phase 5: Promotion Testing
-1. Tạo promotion theo MenuItem
-2. Tạo promotion theo Category
-3. Tạo promotion theo Time (happy hour)
-4. Test auto-apply promotion khi tạo bill
-5. Test điều kiện (minOrderAmount, validFrom/Until)
-6. Deactivate promotion và verify không còn apply
+1. Create promotion by MenuItem
+2. Create promotion by Category
+3. Create promotion by Time (happy hour)
+4. Test auto-apply promotion when creating a bill
+5. Test conditions (minOrderAmount, validFrom/Until)
+6. Deactivate promotion and verify it is no longer applied
 
 ---
 
@@ -718,21 +718,21 @@ CREATE INDEX idx_report_type_dates ON revenue_reports(type, start_date, end_date
 
 | Endpoint | GUEST | KELLNER | KUCHE | MANAGER |
 |----------|-------|---------|-------|---------|
-| GET /api/menu | ✅ | ✅ | ✅ | ✅ |
-| POST /api/menu | ❌ | ❌ | ❌ | ✅ |
-| PUT /api/menu/{id} | ❌ | ❌ | ❌ | ✅ |
-| DELETE /api/menu/{id} | ❌ | ❌ | ❌ | ✅ |
-| GET /api/orders/kitchen | ❌ | ❌ | ✅ | ✅ |
-| PATCH /api/orders/{id}/status | ❌ | ❌ | ✅ | ✅ |
-| POST /api/bills | ❌ | ✅ | ❌ | ✅ |
-| GET /api/reports/* | ❌ | ❌ | ❌ | ✅ |
-| POST /api/promotions | ❌ | ❌ | ❌ | ✅ |
-| POST /api/staff | ❌ | ❌ | ❌ | ✅ |
+| GET /api/menu | Yes | Yes | Yes | Yes |
+| POST /api/menu | No | No | No | Yes |
+| PUT /api/menu/{id} | No | No | No | Yes |
+| DELETE /api/menu/{id} | No | No | No | Yes |
+| GET /api/orders/kitchen | No | No | Yes | Yes |
+| PATCH /api/orders/{id}/status | No | No | Yes | Yes |
+| POST /api/bills | No | Yes | No | Yes |
+| GET /api/reports/* | No | No | No | Yes |
+| POST /api/promotions | No | No | No | Yes |
+| POST /api/staff | No | No | No | Yes |
 
 ### Password Policy
 - Minimum 8 characters
 - Must contain uppercase, lowercase, number
-- Hash với BCrypt (cost factor 12)
+- Hash with BCrypt (cost factor 12)
 - Password change every 90 days (optional)
 
 ### JWT Configuration
@@ -759,7 +759,7 @@ CREATE INDEX idx_report_type_dates ON revenue_reports(type, start_date, end_date
 - Invalidate on CRUD operations
 
 ### Pagination
-- Implement pagination cho:
+- Implement pagination for:
   - `GET /api/staff` - 50 items/page
   - `GET /api/bills` - 20 items/page
   - `GET /api/promotions` - 20 items/page
@@ -769,28 +769,28 @@ CREATE INDEX idx_report_type_dates ON revenue_reports(type, start_date, end_date
 ## Rollback Plan
 
 ### Phase Rollback
-Mỗi phase là independent, có thể rollback riêng lẻ:
+Each phase is independent and can be rolled back separately:
 - Revert Flyway migration: `mvn flyway:undo`
 - Rollback code: Git revert commits
-- Database backup trước mỗi migration
+- Database backup before each migration
 
 ### Data Migration Safety
-- Backup database trước migration
-- Test migration trên staging environment
-- Keep old tables với suffix `_old` trong 1 tuần
-- Có script rollback cho mỗi migration
+- Backup database before migration
+- Test migration on staging environment
+- Keep old tables with suffix `_old` for 1 week
+- Provide rollback script for each migration
 
 ---
 
 ## Future Enhancements (Out of Scope)
 
-- **Multi-language support** cho menu descriptions
-- **Image upload service** cho menu items
+- **Multi-language support** for menu descriptions
+- **Image upload service** for menu items
 - **Advanced analytics** (charts, trends)
 - **Customer loyalty program** integration
-- **Email notifications** cho staff
-- **Mobile app** cho Manager dashboard
-- **Real-time revenue dashboard** với WebSocket
+- **Email notifications** for staff
+- **Mobile app** for Manager dashboard
+- **Real-time revenue dashboard** with WebSocket
 
 ---
 

@@ -2345,6 +2345,5 @@ Backend hỗ trợ thêm 2 status values mà kitchen không cần hiển thị:
 
 ---
 
-**Author:** AI Assistant  
 **Date:** 03.12.2025  
 **Project:** Ngon Ngon Restaurant - Kitchen Interface & Staff Portal Architecture

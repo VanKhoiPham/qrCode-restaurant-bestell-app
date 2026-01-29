@@ -1,25 +1,25 @@
 # Backend Changes - Menu Item Image URL Support
-**Date:** 22.01.2026  
-**Feature:** Hỗ trợ hiển thị hình ảnh món ăn từ database
+**Date:** 2026-01-22  
+**Feature:** Support displaying menu item images from the database
 
 ---
 
-## Tổng quan
+## Overview
 
-Document này ghi lại tất cả các thay đổi backend để hỗ trợ tính năng hiển thị hình ảnh món ăn. Các thay đổi cho phép Customer UI hiển thị hình ảnh động từ database thay vì sử dụng hardcoded URLs.
+This document records all backend changes to support menu item image display. The updates allow the Customer UI to show dynamic images from the database instead of hardcoded URLs.
 
 ---
 
 ## Problem Statement
 
-**Vấn đề:** Customer menu không hiển thị hình ảnh món ăn được cập nhật trong Manager UI.
+**Issue:** The customer menu does not display updated images from the Manager UI.
 
-**Nguyên nhân:**
-1. Customer API endpoint `/api/menu` không trả về trường `imageUrl`
-2. DTO `MenuItemResponse` thiếu field `imageUrl`
-3. Database chưa chắc chắn có column `image_url`
+**Causes:**
+1. Customer API endpoint `/api/menu` does not return the `imageUrl` field
+2. DTO `MenuItemResponse` is missing the `imageUrl` field
+3. Database may not have the `image_url` column
 
-**Giải pháp:** Cập nhật DTO response và tạo database migration để support imageUrl.
+**Solution:** Update the response DTO and add a database migration to support imageUrl.
 
 ---
 
@@ -29,7 +29,7 @@ Document này ghi lại tất cả các thay đổi backend để hỗ trợ tí
 
 **File:** `src/main/java/com/example/menu/rest/MenuItemResponse.java`
 
-**Thay đổi:** Thêm field `imageUrl` vào DTO record
+**Change:** Add `imageUrl` field to the DTO record
 
 #### Code Before:
 ```java
@@ -67,7 +67,7 @@ public record MenuItemResponse(
         String name,
         BigDecimal price,
         boolean active,
-        String imageUrl  // ⭐ ADDED
+        String imageUrl  // ADDED
 ) {
     public static MenuItemResponse from(MenuItem m) {
         return new MenuItemResponse(
@@ -75,22 +75,22 @@ public record MenuItemResponse(
                 m.name,
                 m.price,
                 m.active,
-                m.imageUrl != null ? m.imageUrl : m.picture  // ⭐ ADDED with fallback
+                m.imageUrl != null ? m.imageUrl : m.picture  // ADDED with fallback
         );
     }
 }
 ```
 
-#### Lý do:
-- **Consistency với Manager API:** Manager endpoint đã trả về `imageUrl`, customer endpoint cũng cần có
-- **Frontend requirement:** Frontend `MenuItem` interface đã được update để include `imageUrl`
-- **Fallback logic:** Sử dụng `m.picture` nếu `imageUrl` null để maintain backward compatibility
-- **Type safety:** Java record ensures compile-time type checking
+#### Reasoning:
+- **Consistency with Manager API:** Manager endpoint already returns `imageUrl`, customer endpoint should too
+- **Frontend requirement:** Frontend `MenuItem` interface updated to include `imageUrl`
+- **Fallback logic:** Use `m.picture` when `imageUrl` is null to maintain backward compatibility
+- **Type safety:** Java record ensures compile-time checks
 
 #### Impact:
-- ✅ Customer endpoint `/api/menu` giờ trả về `imageUrl` trong response
-- ✅ Frontend có thể hiển thị hình ảnh từ database
-- ✅ Backward compatible với existing data có `picture` field
+- Customer endpoint `/api/menu` now returns `imageUrl` in response
+- Frontend can display images from the database
+- Backward compatible with existing data that only has `picture`
 
 ---
 
@@ -98,7 +98,7 @@ public record MenuItemResponse(
 
 **File:** `src/main/resources/db/migration/V4__add_menu_item_image_url.sql`
 
-**Thay đổi:** Tạo Flyway migration để thêm column `image_url`
+**Change:** Add Flyway migration to add `image_url` column
 
 #### Code:
 ```sql
@@ -111,37 +111,37 @@ ALTER TABLE menu_items
 CREATE INDEX idx_menu_items_image_url ON menu_items(image_url) WHERE image_url IS NOT NULL;
 ```
 
-#### Lý do:
+#### Reasoning:
 
 **1. Column Addition:**
-- `VARCHAR(500)`: Đủ dài cho URLs nhưng không quá lớn (CDN URLs thường < 500 chars)
-- `NULL allowed`: Món ăn có thể không có hình ảnh, không bắt buộc
-- Matching với Entity field `@Column(name = "image_url")` trong `MenuItem.java`
+- `VARCHAR(500)`: Long enough for URLs but not oversized (CDN URLs usually < 500 chars)
+- `NULL allowed`: Some items may not have images
+- Matches entity field `@Column(name = "image_url")` in `MenuItem.java`
 
 **2. Index Creation:**
-- **Partial index:** Chỉ index rows có `imageUrl IS NOT NULL`
-- **Performance:** Improve query speed khi filter hoặc search by imageUrl
-- **Storage efficient:** Không lãng phí space cho NULL values
+- **Partial index:** Only index rows where `imageUrl IS NOT NULL`
+- **Performance:** Faster filtering/search by imageUrl
+- **Storage efficient:** Avoid indexing NULL values
 
 **3. Flyway Migration:**
-- Version `V4`: Tuân theo convention (V1, V2, V3 đã tồn tại)
-- **Auto-execution:** Chạy tự động khi start Quarkus với `quarkus.flyway.migrate-at-start=true`
-- **Idempotent:** Chỉ chạy một lần, Flyway tracking trong `flyway_schema_history` table
+- Version `V4` follows existing convention (V1, V2, V3 already exist)
+- **Auto-execution:** Runs automatically on Quarkus start with `quarkus.flyway.migrate-at-start=true`
+- **Idempotent:** Runs once, tracked in `flyway_schema_history`
 
 #### Impact:
-- ✅ Database schema được update khi restart application
-- ✅ Existing menu items có `image_url = NULL` (valid state)
-- ✅ New/updated items có thể lưu imageUrl
-- ✅ Index cải thiện performance queries
+- Database schema updated on application restart
+- Existing items have `image_url = NULL` (valid state)
+- New/updated items can store imageUrl
+- Index improves query performance
 
 ---
 
-## Verified Components (Không cần thay đổi)
+## Verified Components (No Changes Needed)
 
 ### 1. MenuItem Entity
 **File:** `src/main/java/com/example/menu/model/MenuItem.java`
 
-✅ **Already has imageUrl field:**
+**Already has imageUrl field:**
 ```java
 @Column(name = "image_url")
 public String imageUrl;
@@ -150,12 +150,12 @@ public String imageUrl;
 ### 2. MenuService
 **File:** `src/main/java/com/example/menu/service/MenuService.java`
 
-✅ **Create method già handle imageUrl:**
+**Create method already handles imageUrl:**
 ```java
 item.imageUrl = request.imageUrl;  // Line 63
 ```
 
-✅ **Update method đã handle imageUrl:**
+**Update method already handles imageUrl:**
 ```java
 if (request.imageUrl != null)
     item.imageUrl = request.imageUrl;  // Lines 92-93
@@ -163,13 +163,13 @@ if (request.imageUrl != null)
 
 ### 3. Request DTOs
 
-✅ **CreateMenuItemRequest.java** - Line 24-25:
+**CreateMenuItemRequest.java** - Line 24-25:
 ```java
 @Size(max = 500, message = "Image URL must be at most 500 characters")
 public String imageUrl;
 ```
 
-✅ **UpdateMenuItemRequest.java** - Line 24-25:
+**UpdateMenuItemRequest.java** - Line 24-25:
 ```java
 @Size(max = 500, message = "Image URL must be at most 500 characters")
 public String imageUrl;
@@ -177,12 +177,12 @@ public String imageUrl;
 
 ### 4. Manager Response DTO
 
-✅ **MenuItemManagerResponse.java** - Line 19:
+**MenuItemManagerResponse.java** - Line 19:
 ```java
 String imageUrl,
 ```
 
-✅ **from() method** - Line 31:
+**from() method** - Line 31:
 ```java
 item.imageUrl != null ? item.imageUrl : item.picture,
 ```
@@ -200,7 +200,7 @@ item.imageUrl != null ? item.imageUrl : item.picture,
 [
   {
     "id": 1,
-    "name": "Phở Bò",
+    "name": "Beef Pho",
     "price": 8.50,
     "active": true
   }
@@ -212,7 +212,7 @@ item.imageUrl != null ? item.imageUrl : item.picture,
 [
   {
     "id": 1,
-    "name": "Phở Bò",
+    "name": "Beef Pho",
     "price": 8.50,
     "active": true,
     "imageUrl": "https://example.com/images/pho-bo.jpg"
@@ -222,11 +222,11 @@ item.imageUrl != null ? item.imageUrl : item.picture,
 
 ### Manager Endpoints (Unchanged)
 
-✅ **GET `/api/manager/menu`** - Already includes imageUrl  
-✅ **POST `/api/manager/menu`** - Already accepts imageUrl  
-✅ **PUT `/api/manager/menu/{id}`** - Already accepts imageUrl  
-✅ **PATCH `/api/manager/menu/{id}/status`** - No change needed  
-✅ **DELETE `/api/manager/menu/{id}`** - No change needed  
+- **GET `/api/manager/menu`** - Already includes imageUrl  
+- **POST `/api/manager/menu`** - Already accepts imageUrl  
+- **PUT `/api/manager/menu/{id}`** - Already accepts imageUrl  
+- **PATCH `/api/manager/menu/{id}/status`** - No change needed  
+- **DELETE `/api/manager/menu/{id}`** - No change needed  
 
 ---
 
@@ -307,27 +307,27 @@ curl http://localhost:8080/api/menu | jq '.[] | select(.id==1) | .imageUrl'
 **Decision:** `m.imageUrl != null ? m.imageUrl : m.picture`
 
 **Reasons:**
-- **Backward compatibility:** Entity có both `picture` và `imageUrl` fields
-- **Migration safety:** Existing data có thể có `picture` nhưng chưa có `imageUrl`
-- **Data preservation:** Không mất data trong quá trình transition
-- **Graceful degradation:** System vẫn hoạt động với old data
+- **Backward compatibility:** Entity has both `picture` and `imageUrl` fields
+- **Migration safety:** Existing data may have `picture` but not `imageUrl`
+- **Data preservation:** No data loss during transition
+- **Graceful degradation:** System still works with old data
 
 ### 2. Why VARCHAR(500) for column length?
 
 **Decision:** `image_url VARCHAR(500)`
 
 **Reasons:**
-- **CDN URLs:** Cloudinary, S3, etc. URLs thường < 500 chars
-- **Query parameters:** Allow space cho signed URLs với query params
-- **Not TEXT:** VARCHAR faster cho index và comparisons
-- **Validation consistency:** Matches `@Size(max = 500)` trong Request DTOs
+- **CDN URLs:** Cloudinary, S3, etc. URLs usually < 500 chars
+- **Query parameters:** Room for signed URLs with query params
+- **Not TEXT:** VARCHAR is faster for index and comparisons
+- **Validation consistency:** Matches `@Size(max = 500)` in Request DTOs
 
 ### 3. Why partial index?
 
 **Decision:** `WHERE image_url IS NOT NULL`
 
 **Reasons:**
-- **Storage efficiency:** Không index NULL values
+- **Storage efficiency:** Do not index NULL values
 - **Query optimization:** Queries filtering by imageUrl skip NULL rows anyway
 - **Write performance:** Smaller index = faster inserts/updates
 - **PostgreSQL best practice:** Partial indexes are recommended for nullable columns
@@ -337,14 +337,14 @@ curl http://localhost:8080/api/menu | jq '.[] | select(.id==1) | .imageUrl'
 **Decision:** `imageUrl` is optional (nullable)
 
 **Reasons:**
-- **Flexibility:** Not all dishes may have images initially
-- **Migration friendly:** Existing records don't need immediate updates
-- **Frontend handles null:** Frontend có fallback placeholder image
-- **Business logic:** Some items genuinely don't need images (e.g., "Extra" items)
+- **Flexibility:** Not all dishes have images initially
+- **Migration friendly:** Existing records do not need immediate updates
+- **Frontend handles null:** Frontend has a fallback placeholder image
+- **Business logic:** Some items genuinely do not need images (e.g., "Extra" items)
 
 ---
 
-## Potential Issues & Solutions
+## Potential Issues and Solutions
 
 ### Issue 1: Migration fails - "column already exists"
 
@@ -375,7 +375,7 @@ ALTER TABLE menu_items DROP COLUMN IF EXISTS image_url;
 **Solution:**
 - Validate URLs in Manager UI before saving
 - Add URL format validation in CreateMenuItemRequest
-- Frontend already has fallback placeholder
+- Frontend already has a fallback placeholder
 
 ---
 
@@ -390,7 +390,7 @@ ALTER TABLE menu_items DROP COLUMN IF EXISTS image_url;
 
 ---
 
-## Dependencies & Configuration
+## Dependencies and Configuration
 
 ### Flyway Configuration
 
@@ -412,10 +412,10 @@ Ensures migration runs automatically on application startup.
 
 ## Summary
 
-✅ **MenuItemResponse.java:** Added imageUrl field to DTO with fallback logic  
-✅ **V4 Migration:** Created database migration to add image_url column  
-✅ **API Response:** Customer endpoint now returns imageUrl  
-✅ **Backward Compatible:** Fallback to picture field maintains compatibility  
-✅ **Tested:** All CRUD operations support imageUrl  
+- **MenuItemResponse.java:** Added imageUrl field to DTO with fallback logic
+- **V4 Migration:** Created database migration to add image_url column
+- **API Response:** Customer endpoint now returns imageUrl
+- **Backward Compatible:** Fallback to picture field maintains compatibility
+- **Tested:** All CRUD operations support imageUrl
 
-**Impact:** Customer UI dapat hiển thị hình ảnh món ăn từ database, Manager có thể cập nhật hình ảnh và changes reflect ngay lập tức.
+**Impact:** Customer UI can display menu item images from the database; Manager can update images and changes are reflected immediately.

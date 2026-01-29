@@ -1,71 +1,71 @@
 # Bill Workflow Redesign - Implementation Plan
 
 **Date:** 2025-12-08  
-**Goal:** Tự động hóa workflow billing với Order integration và Manager payment processing
+**Goal:** Automate the billing workflow with Order integration and Manager payment processing
 
 ---
 
-## 📋 Current System Analysis
+## Current System Analysis
 
-### Hiện tại
-- **OrderItem** - Món khách đặt qua guest app, xử lý bởi Kitchen
-- **BillItem** - Món trong hóa đơn, thêm thủ công qua API
-- **Bill** - Hóa đơn thanh toán, status: OPEN/PAID/CANCELLED
+### Current State
+- **OrderItem** - Items ordered by guests via the guest app, processed by Kitchen
+- **BillItem** - Items on the bill, added manually via API
+- **Bill** - Payment bill, status: OPEN/PAID/CANCELLED
 
-### Vấn đề
-❌ OrderItem và BillItem **KHÔNG** liên kết tự động  
-❌ Phải thủ công thêm món vào Bill  
-❌ Không có workflow rõ ràng từ Kitchen → Bill → Payment
+### Problems
+- OrderItem and BillItem are **NOT** linked automatically  
+- Must manually add items to Bill  
+- No clear workflow from Kitchen -> Bill -> Payment
 
 ---
 
-## 🎯 New Workflow
+## New Workflow
 
 ```
 1. Guest arrives
-   → Create EMPTY Bill (status: OPEN)
+   -> Create EMPTY Bill (status: OPEN)
    
 2. Guest orders via app
-   → OrderItem created (status: NEW)
-   → Kitchen receives order
+   -> OrderItem created (status: NEW)
+   -> Kitchen receives order
    
 3. Kitchen completes order
-   → OrderItem updated (status: DONE)
-   → ✨ AUTO add to Bill
-   → Recalculate Bill total
+   -> OrderItem updated (status: DONE)
+   -> AUTO add to Bill
+   -> Recalculate Bill total
    
 4. Manager processes payment
-   → Add Payment (cash/card)
-   → Mark Bill as PAID
-   → Or mark as CANCELLED with reason
+   -> Add Payment (cash/card)
+   -> Mark Bill as PAID
+   -> Or mark as CANCELLED with reason
 ```
 
 ---
 
-## 🔨 Proposed Changes
+## Proposed Changes
 
 ### 1. New Endpoints
 
 #### Bill Management (Customer/Waiter facing)
 ```
 POST   /bills/guest/{guestSessionId}
-       → Create empty bill for guest automatically
+       -> Create empty bill for guest automatically
 
 GET    /bills?status=OPEN
 GET    /bills?status=PAID
 GET    /bills?status=CANCELLED
-       → Filter bills by status
+       -> Filter bills by status
 ```
 
 #### Manager Payment Processing
 ```
 POST   /api/manager/bills/{id}/pay
        Body: { "paymentMethod": "cash|card", "amount": 150.00 }
-       → Process payment and mark as PAID
+       -> Process payment and mark as PAID
 
 POST   /api/manager/bills/{id}/cancel
        Body: { "reason": "Customer left" }
-       → Cancel bill with reason
+       -> Cancel bill with reason
 ```
 
 ### 2. Auto-add OrderItem to Bill
@@ -89,7 +89,7 @@ public class OrderCompletionListener {
         );
         
         if (bill == null) {
-            // Auto-create bill if doesn't exist
+            // Auto-create bill if it doesn't exist
             bill = createEmptyBill(order.table, order.guestSession);
         }
         
@@ -111,11 +111,11 @@ public void completeOrder(Long orderId) {
 }
 ```
 
-**Chọn:** ✅ Option B (đơn giản hơn, phù hợp với quy mô hiện tại)
+**Chosen:** Option B (simpler, fits current scale)
 
 ### 3. Database Changes
 
-#### Add relationship: OrderItem → Bill
+#### Add relationship: OrderItem -> Bill
 ```sql
 ALTER TABLE order_items 
   ADD COLUMN bill_id BIGINT,
@@ -131,7 +131,7 @@ public List<OrderItem> completedOrders = new ArrayList<>();
 
 ---
 
-## 📁 Files to Modify
+## Files to Modify
 
 ### Modified Files (5)
 
@@ -216,29 +216,29 @@ public void markOrderAsDone(Long orderItemId) {
     OrderItem order = findById(orderItemId);
     order.status = OrderStatus.DONE;
     
-    // ✨ Auto-add to bill
+    // Auto-add to bill
     billingService.addCompletedOrderToBill(order);
 }
 ```
 
 ---
 
-## 🔍 Implementation Order
+## Implementation Order
 
-1. ✅ **Database Migration** - Add bill_id to order_items
-2. ✅ **Entity Updates** - Add relationships
-3. ✅ **Service Logic** - Auto-add order to bill
-4. ✅ **Bill Endpoints** - Create empty bill, filter by status
-5. ✅ **Manager Endpoints** - Payment processing, cancellation
-6. ✅ **Testing** - End-to-end workflow test
+1. Database migration - Add bill_id to order_items
+2. Entity updates - Add relationships
+3. Service logic - Auto-add order to bill
+4. Bill endpoints - Create empty bill, filter by status
+5. Manager endpoints - Payment processing, cancellation
+6. Testing - End-to-end workflow test
 
 ---
 
-## ⚠️ Important Considerations
+## Important Considerations
 
-### 1. Tính tiền
+### 1. Pricing
 ```java
-// Khi add OrderItem to Bill:
+// When adding OrderItem to Bill:
 BillItem billItem = new BillItem();
 billItem.menuItem = order.menuItem;
 billItem.quantity = order.quantity;
@@ -253,8 +253,8 @@ bill.totalAmount = bill.subtotal.subtract(bill.discountAmount);
 ```
 
 ### 2. Bill auto-creation
-- Khi nào tạo? → Khi guest đặt order đầu tiên HOẶC khi scan QR
-- 1 guest = 1 open bill (không duplicate)
+- When to create? -> When guest places the first order OR when scanning QR
+- 1 guest = 1 open bill (no duplicates)
 
 ### 3. Payment validation
 ```java
@@ -267,21 +267,21 @@ if (!payment.amount.equals(bill.totalAmount)) {
 ```
 
 ### 4. Cancel workflow
-- Chỉ cancel được bill OPEN
-- Lưu lý do cancel
-- Không xóa bill, chỉ đổi status
+- Only OPEN bills can be cancelled
+- Save cancel reason
+- Do not delete bill, only change status
 
 ---
 
-## 🧪 Verification Plan
+## Verification Plan
 
 ### Test Scenario 1: Happy Path
 ```
-1. Guest scans QR → guestSession created
-2. POST /bills/guest/1 → Empty bill created (OPEN)
-3. Guest orders Phở → OrderItem created (NEW)
-4. Kitchen marks done → OrderItem (DONE) → Auto add to Bill
-5. GET /bills?guestSessionId=1 → Shows bill with Phở
+1. Guest scans QR -> guestSession created
+2. POST /bills/guest/1 -> Empty bill created (OPEN)
+3. Guest orders Pho -> OrderItem created (NEW)
+4. Kitchen marks done -> OrderItem (DONE) -> Auto add to Bill
+5. GET /bills?guestSessionId=1 -> Shows bill with Pho
 6. Manager pays: POST /api/manager/bills/1/pay
    { "paymentMethod": "cash", "amount": 75.00 }
 7. Bill status = PAID
@@ -298,25 +298,25 @@ if (!payment.amount.equals(bill.totalAmount)) {
 ### Test Scenario 3: Multiple Orders
 ```
 1. Empty bill created
-2. Order Phở (75k) → Added to bill
-3. Order Cà phê (30k) → Added to bill
+2. Order Pho (75k) -> Added to bill
+3. Order Coffee (30k) -> Added to bill
 4. Total = 105k
-5. Payment = 105k → PAID
+5. Payment = 105k -> PAID
 ```
 
 ---
 
-## 📊 API Summary
+## API Summary
 
 | Method | Endpoint | Purpose | User |
 |--------|----------|---------|------|
 | POST | `/bills/guest/{guestSessionId}` | Create empty bill | Customer/Waiter |
 | GET | `/bills?status=OPEN` | List open bills | Any |
 | GET | `/bills?status=PAID` | List paid bills | Manager |
-| GET | `/bills?status=CANCELLED` | List cancelled | Manager |
+| GET | `/bills?status=CANCELLED` | List cancelled bills | Manager |
 | POST | `/api/manager/bills/{id}/pay` | Process payment | Manager |
 | POST | `/api/manager/bills/{id}/cancel` | Cancel bill | Manager |
 
 ---
 
-**Next Steps:** Xem xét và approve plan trước khi implement
+**Next Steps:** Review and approve the plan before implementation
